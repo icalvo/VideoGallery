@@ -8,12 +8,8 @@ using VideoGallery.Library.Parsing;
 
 namespace VideoGallery.Library;
 
-public class VideoContext : DbContext
+public class VideoContext(DbContextOptions<VideoContext> options) : DbContext(options)
 {
-    public VideoContext(DbContextOptions<VideoContext> options) : base(options)
-    {
-    }
-
     public DbSet<Video> Videos { get; set; }
     public DbSet<NoVideoEvent> NoVideoEvents { get; set; }
     public DbSet<Watch> Watches { get; set; }
@@ -62,10 +58,10 @@ public class VideoContext : DbContext
     }
 
     private static DateOnly ParseRelativeLookbackDate(string a) =>
-        a.EndsWith('m')
-            ? DateOnly.FromDateTime(DateTime.Today).AddMonths(-int.Parse(a[..^1]))
-            : a.EndsWith('y')
-                ? DateOnly.FromDateTime(DateTime.Today).AddYears(-int.Parse(a[..^1]))
+        a.EndsWith('m', StringComparison.Ordinal)
+            ? DateOnly.FromDateTime(DateTime.Today).AddMonths(-int.Parse(a[..^1], CultureInfo.InvariantCulture))
+            : a.EndsWith('y', StringComparison.Ordinal)
+                ? DateOnly.FromDateTime(DateTime.Today).AddYears(-int.Parse(a[..^1], CultureInfo.InvariantCulture))
                 : throw new Exception("Invalid relative date format; use Nm or Ny (e.g. 3m, 1y)");
 
     private static Expression<Func<Video, bool>> LastViewExpression(string a)
@@ -83,8 +79,11 @@ public class VideoContext : DbContext
         CustomQueryExpression<Video>.Prefix("maxdur:", MaxDurExpression),
         CustomQueryExpression<Video>.Prefix("mindur:", MinDurExpression),
         CustomQueryExpression<Video>.Prefix("lastview:", LastViewExpression),
-        new(x => x.EndsWith(':'), x => v => v.Tags.Any(t => t.Name.StartsWith(x))),
-        new(x => x.Contains(':'), x => v => v.Tags.Any(t => t.Name == x)),
+        // StartsWith must omit StringComparison: EF cannot translate the Ordinal overload to SQL.
+#pragma warning disable CA1310
+        new(x => x.EndsWith(':', StringComparison.Ordinal), x => v => v.Tags.Any(t => t.Name.StartsWith(x))),
+#pragma warning restore CA1310
+        new(x => x.Contains(':', StringComparison.Ordinal), x => v => v.Tags.Any(t => t.Name == x)),
         CustomQueryExpression<Video>.Default(FilenameExpression)
     }.BuildMock();
     public static IQueryable<Video> AddSorting(IQueryable<Video> q, QuerySpec querySpec) =>
@@ -98,7 +97,8 @@ public class VideoContext : DbContext
             _ => q
         };
 
-    internal class TagCategoryColorConverter : ValueConverter<TagCategoryColor, string>
+    // Instantiated by EF Core via HaveConversion<TagCategoryColorConverter>().
+    internal sealed class TagCategoryColorConverter : ValueConverter<TagCategoryColor, string>
     {
         public TagCategoryColorConverter()
         : base(c => c.CssName, c => new TagCategoryColor(c))
@@ -113,9 +113,9 @@ public class VideoContext : DbContext
             .HaveConversion<EnumToStringConverter<SortingType>>();
     }
 
-    protected override void OnModelCreating(ModelBuilder b)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        _ = b.Entity<Video>(v =>
+        _ = modelBuilder.Entity<Video>(v =>
         {
             v.HasKey(x => x.Id);
             v.Property(x => x.Filename).HasMaxLength(255).HasComment("File name");
@@ -130,7 +130,7 @@ public class VideoContext : DbContext
                     l => l.HasOne(typeof(Video)).WithMany().HasForeignKey("VideoId"));
             v.Navigation(x => x.Tags).AutoInclude();
         });
-        _ = b.Entity<TagCategory>(c =>
+        _ = modelBuilder.Entity<TagCategory>(c =>
         {
             c.HasKey(c => c.Code);
             c.Property(c => c.Code).ValueGeneratedNever();
@@ -139,19 +139,19 @@ public class VideoContext : DbContext
                 .HasForeignKey(e => e.TagCategoryId)
                 .IsRequired();
         });
-        b.Entity<NoVideoEvent>().HasKey(x => x.Date);
-        b.Entity<WatchDayComment>().HasKey(x => x.Date);
-        _ = b.Entity<Watch>(w =>
+        modelBuilder.Entity<NoVideoEvent>().HasKey(x => x.Date);
+        modelBuilder.Entity<WatchDayComment>().HasKey(x => x.Date);
+        _ = modelBuilder.Entity<Watch>(w =>
         {
             w.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
             w.HasIndex(x => new { x.VideoId, x.Date }).IsUnique();
         });
-        _ = b.Entity<Tag>(t =>
+        _ = modelBuilder.Entity<Tag>(t =>
         {
             t.HasKey(x => x.Id);
             t.ToTable("Tag");
             t.Property(x => x.TagText).HasMaxLength(60);
         });
-        b.Entity<CustomQuery>().ComplexProperty(q => q.Spec, x => x.IsRequired());
+        modelBuilder.Entity<CustomQuery>().ComplexProperty(q => q.Spec, x => x.IsRequired());
     }
 }

@@ -9,5 +9,6 @@ public record TagCategoryColor
     }
 
     public string CssName { get; }
-    public static implicit operator TagCategoryColor(string cssName) => new(cssName);
+    public static TagCategoryColor FromString(string cssName) => new(cssName);
+    public static implicit operator TagCategoryColor(string cssName) => FromString(cssName);
 }

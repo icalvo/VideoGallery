@@ -1,7 +1,5 @@
 ﻿namespace VideoGallery.CommandLine.Utils.Parsing;
 
-public record ObjectRange<T>(T? Min, T? Max);
-
 public record RangeParser<T>(IParser<T> SubParser) : BaseParser<ObjectRange<T>>
 {
 
@@ -13,7 +11,7 @@ public record RangeParser<T>(IParser<T> SubParser) : BaseParser<ObjectRange<T>>
             return former with { Value = new (default, default) };
         }
 
-        if (!former.Args.ElementAtOrDefault(0)?.Contains("..") ?? false)
+        if (!former.Args.ElementAtOrDefault(0)?.Contains("..", StringComparison.Ordinal) ?? false)
             return former with { ErrorMessage = "Must be a range: 'A..', '..B', 'A..B'" };
 
         var endpoints = former.Args[0].Split("..");

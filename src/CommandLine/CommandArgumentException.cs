@@ -1,8 +1,15 @@
 ﻿namespace VideoGallery.CommandLine;
 
-public class CommandArgumentException : Exception
+public class CommandArgumentException(string message, Exception? innerException = null)
+    : Exception(message, innerException)
 {
-    public CommandArgumentException(string message) : base(message)
+    public CommandArgumentException()
+        : this("Invalid command argument")
+    {
+    }
+
+    public CommandArgumentException(string message)
+        : this(message, null)
     {
     }
 }

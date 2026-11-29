@@ -125,13 +125,13 @@ public static class Lexer
             var wordStr = word.ToString();
 
             Token? token;
-            if (string.Equals(wordStr, andOperator, StringComparison.InvariantCultureIgnoreCase))
+            if (string.Equals(wordStr, andOperator, StringComparison.OrdinalIgnoreCase))
                 token = new Token(TokenType.And, wordStr, wordStart);
-            else if (string.Equals(wordStr, orOperator, StringComparison.InvariantCultureIgnoreCase))
+            else if (string.Equals(wordStr, orOperator, StringComparison.OrdinalIgnoreCase))
                 token = new Token(TokenType.Or, wordStr, wordStart);
-            else if (string.Equals(wordStr, impliesOperator, StringComparison.InvariantCultureIgnoreCase))
+            else if (string.Equals(wordStr, impliesOperator, StringComparison.OrdinalIgnoreCase))
                 token = new Token(TokenType.Implies, wordStr, wordStart);
-            else if (string.Equals(wordStr, notOperator, StringComparison.InvariantCultureIgnoreCase))
+            else if (string.Equals(wordStr, notOperator, StringComparison.OrdinalIgnoreCase))
                 token = new Token(TokenType.Not, wordStr, wordStart);
             else 
                 token = new Token(TokenType.Atom, wordStr, wordStart);

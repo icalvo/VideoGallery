@@ -2,7 +2,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
-using Npgsql;
 using VideoGallery.CommandLine;
 using VideoGallery.CommandLine.Listing;
 using VideoGallery.Interfaces;
@@ -17,7 +16,9 @@ return;
 
 IConfiguration BuildConfiguration() =>
     new ConfigurationBuilder()
-        .AddUserSecrets(Assembly.GetEntryAssembly()!)
+        .AddUserSecrets(
+            Assembly.GetEntryAssembly()
+            ?? throw new InvalidOperationException("No entry assembly."))
         .Build();
 ICommand BuildMainCommand()
 {
@@ -29,7 +30,8 @@ ICommand BuildMainCommand()
     ITagValidation tagValidation =
         pluginType == null ? new DefaultTagValidation() :
         (ITagValidation)(Activator.CreateInstance(pluginType) ?? throw new Exception($"Failed to create plugin {pluginType.FullName}"));
-    var application = new Application(NullLogger<Application>.Instance, new SimpleDbContextFactory(cnxstr), tagValidation);
+    var dbFactory = new SimpleDbContextFactory(cnxstr);
+    var application = new Application(NullLogger<Application>.Instance, dbFactory, tagValidation);
     Verb[] generalVerbs =
     [
         new("add", () => new AddVideo(options, application)),
@@ -63,9 +65,5 @@ ICommand BuildMainCommand()
         new("exit", () => new Exit())
     ];
 
-    VideoContext BuildContext() =>
-        new(
-            new DbContextOptionsBuilder<VideoContext>()
-                .UseNpgsql(new NpgsqlConnection(cnxstr))
-                .Options);
+    VideoContext BuildContext() => dbFactory.CreateDbContext();
 }

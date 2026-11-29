@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Globalization;
+using Microsoft.EntityFrameworkCore;
 using Spectre.Console;
 using Spectre.Console.Rendering;
 using VideoGallery.CommandLine.Utils;
@@ -6,15 +7,8 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class Calendar : ICommand
+public class Calendar(VideoContext context) : ICommand
 {
-    private readonly VideoContext _context;
-
-    public Calendar(VideoContext context)
-    {
-        _context = context;
-    }
-
     public IRenderable Description()
     {
         return new Text("Prints a calendar with recent events");
@@ -23,14 +17,14 @@ public class Calendar : ICommand
     public async Task Run(string[] args)
     {
         var startDate = new DateOnly(2024, 4, 29);
-        var vidsPerDate = (await _context.Videos.Where(v => v.Watches.Any(w => w.Date >= startDate)).ToArrayAsync())
+        var vidsPerDate = (await context.Videos.Where(v => v.Watches.Any(w => w.Date >= startDate)).ToArrayAsync())
             .SelectMany(v => v.Watches.WithoutNullsStr(w => w.Date, (_, d) => new {Date = d, Video = v}))
             .GroupBy(
                 x => x.Date, 
                 x => "VID")
             .ToDictionary(x => x.Key, x => x.ToList());
         
-        var noVidEvents = _context.NoVideoEvents;
+        var noVidEvents = context.NoVideoEvents;
         foreach (var noVideoEvent in noVidEvents)
         {
             vidsPerDate[noVideoEvent.Date] = [""];
@@ -57,7 +51,7 @@ public class Calendar : ICommand
                 ConsoleColor bg;
                 if (events != null)
                 {
-                    text = events.Count.ToString();
+                    text = events.Count.ToString(CultureInfo.InvariantCulture);
                     bg = events.Count switch
                     {
                         1 => ConsoleColor.Yellow,
@@ -67,7 +61,7 @@ public class Calendar : ICommand
                 }
                 else
                 {
-                    text = day.Day.ToString();
+                    text = day.Day.ToString(CultureInfo.InvariantCulture);
                     bg =
                         day.Month % 2 == 0
                             ? ConsoleColor.Blue
@@ -80,7 +74,7 @@ public class Calendar : ICommand
 
             if (week.First().d.Day == 1 || week.First().d.Month != week.Last().d.Month)
             {
-                Console.WriteLine(week.Last().d.ToString(@" MMM \'yy"));
+                Console.WriteLine(week.Last().d.ToString(@" MMM \'yy", CultureInfo.InvariantCulture));
             }
             else
                 Console.WriteLine();

@@ -63,7 +63,7 @@ public static class BooleanExpressionCompiler
         // Replace the parameters in the atom resolver with our parameter and the atom name constant
     }
 
-    private class ClosureResolver(
+    private sealed class ClosureResolver(
         ParameterExpression oldParam,
         Expression newParam
         ) : ExpressionVisitor
@@ -90,9 +90,17 @@ public static class BooleanExpressionCompiler
                 // Return a constant expression with the captured value
                 return Expression.Constant(fieldValue, node.Type);
             }
-            catch
+            catch (FieldAccessException)
             {
                 // If we can't get the value, return the original expression
+                return base.VisitMember(node);
+            }
+            catch (TargetException)
+            {
+                return base.VisitMember(node);
+            }
+            catch (ArgumentException)
+            {
                 return base.VisitMember(node);
             }
 
@@ -117,9 +125,9 @@ public static class BooleanExpressionCompiler
         {
             // Check for compiler-generated closure classes
             // These typically have names like "<>c__DisplayClass" or similar patterns
-            return type.Name.Contains("DisplayClass") ||
-                   type.Name.Contains("<>c") ||
-                   type.Name.StartsWith("<>") ||
+            return type.Name.Contains("DisplayClass", StringComparison.Ordinal) ||
+                   type.Name.Contains("<>c", StringComparison.Ordinal) ||
+                   type.Name.StartsWith("<>", StringComparison.Ordinal) ||
                    type.GetCustomAttribute<System.Runtime.CompilerServices.CompilerGeneratedAttribute>() != null;
         }
     }

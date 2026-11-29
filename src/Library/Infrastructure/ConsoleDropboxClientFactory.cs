@@ -17,12 +17,14 @@ public class ConsoleDropboxClientFactory(string appKey) : IDropboxClientFactory
             return await GetByAuth();
 
         var existingRefreshToken = await File.ReadAllTextAsync(TokenFile, ct);
-        var dropboxClient = new DropboxClient(existingRefreshToken, appKey);
+        DropboxClient? dropboxClient = new(existingRefreshToken, appKey);
         try
         {
             if (await dropboxClient.RefreshAccessToken(null))
             {
-                return dropboxClient;
+                var result = dropboxClient;
+                dropboxClient = null;
+                return result;
             }
         }
         catch (HttpRequestException ex)
@@ -31,6 +33,10 @@ public class ConsoleDropboxClientFactory(string appKey) : IDropboxClientFactory
             {
                 throw;
             }
+        }
+        finally
+        {
+            dropboxClient?.Dispose();
         }
 
         return await GetByAuth(existingRefreshToken);
@@ -43,7 +49,7 @@ public class ConsoleDropboxClientFactory(string appKey) : IDropboxClientFactory
             var authorizeUri = DropboxOAuth2Helper.GetAuthorizeUri(
                 oauthResponseType: OAuthResponseType.Code,
                 clientId: appKey,
-                redirectUri: (string?)null,
+                redirectUri: (Uri?)null,
                 state: null,
                 tokenAccessType: TokenAccessType.Offline,
                 scopeList: null,

@@ -5,7 +5,7 @@ using VideoGallery.Library;
 
 namespace VideoGallery.Website.Tags;
 
-internal class TagsModel(Application application) : PageModel
+internal sealed class TagsModel(Application application) : PageModel
 {
     public TagDetail[] TagDetails { get; set; } = [];
 

@@ -62,7 +62,7 @@ public partial class Tag : ITag
         set => SetStuff(TagCategoryId, value);
     }
 
-    public ICollection<Video> Videos { get; } = new List<Video>();
+    public ICollection<Video> Videos { get; } = [];
     public TagCategory? Category { get; set; }
 
     [MemberNotNull(nameof(_tagCategoryId), nameof(_tagText), nameof(_name))]
@@ -71,7 +71,7 @@ public partial class Tag : ITag
         ArgumentNullException.ThrowIfNull(text);
         var name = Compose(cat, text);
         if (!TagRegex().IsMatch(name))
-            throw new ArgumentException("Tag name must be in the format x:a3b-c_d", nameof(name));
+            throw new ArgumentException("Tag name must be in the format x:a3b-c_d", nameof(text));
         _tagCategoryId = cat;
         _tagText = text;
         _name = name;

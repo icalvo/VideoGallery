@@ -4,7 +4,7 @@ namespace VideoGallery.CommandLine;
 
 public static class Tokenizer
 {
-    public static List<string> TokenizeCommandLineToList(string commandLine)
+    public static IList<string> TokenizeCommandLineToList(string commandLine)
     {
 
         List<string> tokens = [];
@@ -15,10 +15,10 @@ public static class Tokenizer
         {
 
             // We are in a quoted section!!
-            if (sections[curPart].StartsWith("\""))
+            if (sections[curPart].StartsWith('"', StringComparison.Ordinal))
             {
                 //remove leading "
-                token.Append(sections[curPart].Substring(1));
+                token.Append(sections[curPart].AsSpan(1));
                 int quoteCount = 0;
 
                 //Step backwards from the end of the current section to find the count of quotes from the end.
@@ -84,7 +84,7 @@ public static class Tokenizer
     /// <returns>string[]</returns>
     public static string[] TokenizeCommandLineToStringArray(string commandLine)
     {
-        List<string> tokens = TokenizeCommandLineToList(commandLine);
-        return tokens.ToArray<string>();
+        IList<string> tokens = TokenizeCommandLineToList(commandLine);
+        return [.. tokens];
     }
 }

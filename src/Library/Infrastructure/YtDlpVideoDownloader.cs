@@ -1,4 +1,6 @@
-﻿using System.Text.Json;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.Text.Json;
 using CliWrap;
 using CliWrap.Buffered;
 using VideoGallery.Interfaces;
@@ -60,6 +62,7 @@ public class YtDlpVideoDownloader : IVideoDownloader
         return Path.GetFileName(fileName);
     }
 
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Console.OpenStandardError() returns a shared stream that must not be disposed.")]
     public async Task StreamDownload(string url, Func<Stream, CancellationToken, Task> consume, string? format = null,
         CancellationToken ct = default)
     {
@@ -75,6 +78,7 @@ public class YtDlpVideoDownloader : IVideoDownloader
         await cmd.ExecuteAsync(ct);
     }
 
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Console standard streams are shared and must not be disposed.")]
     public async Task<string> Download(string url, string? format = null, CancellationToken ct = default)
     {
         var tempDir = Directory.CreateTempSubdirectory().FullName;
@@ -104,9 +108,9 @@ public class YtDlpVideoDownloader : IVideoDownloader
         else if (f.TryGetProperty("height", out var height) && height.ValueKind == JsonValueKind.Number)
         {
             var w = f.TryGetProperty("width", out var width) && width.ValueKind == JsonValueKind.Number
-                ? width.GetInt32().ToString()
+                ? width.GetInt32().ToString(CultureInfo.InvariantCulture)
                 : "?";
-            resolution = $"{w}x{height.GetInt32()}";
+            resolution = $"{w}x{height.GetInt32().ToString(CultureInfo.InvariantCulture)}";
         }
         else if (vcodec is "none")
             resolution = "audio only";

@@ -1,21 +1,13 @@
-﻿using Spectre.Console;
+﻿using System.Globalization;
+using Spectre.Console;
 using Spectre.Console.Rendering;
 using VideoGallery.Interfaces;
 using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class ShowDetails : ICommand
+public class ShowDetails(VideoContext context, ShellContext shellContext) : ICommand
 {
-    private readonly VideoContext _context;
-    private readonly ShellContext _shellContext;
-
-    public ShowDetails(VideoContext context, ShellContext shellContext)
-    {
-        _context = context;
-        _shellContext = shellContext;
-    }
-
     public IRenderable Description()
     {
         return new Text("Show video details");
@@ -29,14 +21,14 @@ public class ShowDetails : ICommand
             throw new CommandArgumentException("Need an video number");
         }
 
-        var video = await _context.Videos.FindAsync(_shellContext.SelectedVideo(videoIndex))
+        var video = await context.Videos.FindAsync(shellContext.SelectedVideo(videoIndex))
             ?? throw new Exception("Video not found");
         var grid = new Grid();
 
         grid.AddColumns(2);
         
         AddRow("Filename", video.Filename);
-        AddRow("Duration", video.Duration, null, x => x.ToString("mm':'ss"));
+        AddRow("Duration", video.Duration, null, x => x.ToString("mm':'ss", CultureInfo.InvariantCulture));
         AddRow("NumSequences", video.NumSequences);
         AddRow("Actors", video.Tags.FirstOrDefault(t => t.TagCategoryId == 'a')?.Name);
         AddRow("Tags", video.TagsRep);
@@ -47,7 +39,7 @@ public class ShowDetails : ICommand
             "Average sequence duration",
             video.AverageSequenceDuration(),
             x => x > TimeSpan.FromMinutes(5),
-            x => x.ToString("mm':'ss"));
+            x => x.ToString("mm':'ss", CultureInfo.InvariantCulture));
         AnsiConsole.Write(grid);
         
         T AddRow<T>(string title, T value, Func<T, bool>? warning = null, Func<T, string>? toString = null)

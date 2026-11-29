@@ -37,8 +37,8 @@ public static class ColoredParserSyntax
             ConstantSyntax p => [p],
             OptionalSyntax p => Leaves(p.SubParser),
             RepetitionSyntax p => Leaves(p.SubParser),
-            EitherSyntax p => p.SubParsers.SelectMany(Leaves).ToArray(),
-            ConcatSyntax p => p.SubParsers.SelectMany(Leaves).ToArray(),
+            EitherSyntax p => [.. p.SubParsers.SelectMany(Leaves)],
+            ConcatSyntax p => [.. p.SubParsers.SelectMany(Leaves)],
             TransformSyntax p => Leaves(p.SubParser),
             _ => throw new ArgumentOutOfRangeException(nameof(px), "Unrecognized parser kind")
         };

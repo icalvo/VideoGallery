@@ -101,7 +101,7 @@ public record GridSettings(
                 : "";
 
         var duration =
-            minduration != "" || maxduration != ""
+            !string.IsNullOrEmpty(minduration) || !string.IsNullOrEmpty(maxduration)
                 ? $"[{minduration}dur{maxduration}]"
                 : "";
         return $"[{WatchedFilter}]{duration}[sort:{SortFields.StrJoin(",")}]";

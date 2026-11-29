@@ -23,6 +23,6 @@ public abstract record BooleanExpression
         // Expanded query references must be spliced as subexpressions, not quoted atoms.
         if (QueryReferences.IsReference(name) && aliased != name)
             return $"({aliased})";
-        return $"\"{aliased.Replace("\"", "\\\"")}\"";
+        return $"\"{aliased.Replace("\"", "\\\"", StringComparison.Ordinal)}\"";
     }
 }

@@ -12,7 +12,7 @@ AuthStartup.MapEndpoints(app);
 Startup.MapEndpoints(app);
 MiscStartup.MapRazor(app);
 
-app.Run();
+await app.RunAsync();
 
 namespace VideoGallery.Website.Startup
 {

@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace VideoGallery.Website.Help;
 
-internal class HelpModel : PageModel
+internal sealed class HelpModel : PageModel
 {
-    public void OnGet()
+    public static void OnGet()
     {
     }
 }

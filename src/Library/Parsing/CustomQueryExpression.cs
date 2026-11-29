@@ -8,7 +8,7 @@ public record CustomQueryExpression<T>(Func<string, bool> Condition, Func<string
         new(s => s == constant, _ => expression);
 
     public static CustomQueryExpression<T> Prefix(string prefix, Func<string, Expression<Func<T, bool>>> expressionFunc) => 
-        new(s => s.StartsWith(prefix), s => expressionFunc(s[prefix.Length..]));
+        new(s => s.StartsWith(prefix, StringComparison.Ordinal), s => expressionFunc(s[prefix.Length..]));
     public static CustomQueryExpression<T> Default(Func<string, Expression<Func<T, bool>>> expressionFunc) => 
         new(_ => true, expressionFunc);
 }

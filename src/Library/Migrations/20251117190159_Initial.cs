@@ -145,7 +145,7 @@ namespace VideoGallery.Library.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Watches_VideoId_Date",
                 table: "Watches",
-                columns: new[] { "VideoId", "Date" },
+                columns: ["VideoId", "Date"],
                 unique: true);
         }
 

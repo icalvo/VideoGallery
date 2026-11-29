@@ -20,5 +20,7 @@ public partial record TagProposal : ITag
     [GeneratedRegex(@"[a-z]:[a-z0-9\-_]+")]
     private static partial Regex TagRegex();
 
-    public static implicit operator TagProposal(string name) => new(name);
+    public static TagProposal FromString(string name) => new(name);
+
+    public static implicit operator TagProposal(string name) => FromString(name);
 }

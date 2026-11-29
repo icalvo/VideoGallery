@@ -1,18 +1,11 @@
 ﻿namespace VideoGallery.Library;
 
-public class TagCategory
+public class TagCategory(string name, char code, TagCategoryColor foregroundColor, TagCategoryColor backgroundColor)
 {
-    public TagCategory(string name, char code, TagCategoryColor foregroundColor, TagCategoryColor backgroundColor)
-    {
-        Name = name;
-        Code = code;
-        ForegroundColor = foregroundColor;
-        BackgroundColor = backgroundColor;
-    }
-    public string Name { get; private set; }
-    public char Code { get; private set; }
-    public TagCategoryColor ForegroundColor { get; private set; }
-    public TagCategoryColor BackgroundColor { get; private set; }
-    public ICollection<Tag> Tags { get; } = new List<Tag>();
+    public string Name { get; private set; } = name;
+    public char Code { get; private set; } = code;
+    public TagCategoryColor ForegroundColor { get; private set; } = foregroundColor;
+    public TagCategoryColor BackgroundColor { get; private set; } = backgroundColor;
+    public ICollection<Tag> Tags { get; } = [];
     public static TagCategory Default(char code) => new("", code, "white", "black");
 }

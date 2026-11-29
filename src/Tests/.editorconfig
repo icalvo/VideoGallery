@@ -1,0 +1,10 @@
+# Nested config: path globs on the parent file were not matching this project in CI builds.
+root = false
+
+[*.cs]
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.IDE0058.severity = silent
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA1852.severity = none
+dotnet_diagnostic.CA1859.severity = none

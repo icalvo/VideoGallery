@@ -1,4 +1,5 @@
-﻿using Spectre.Console;
+﻿using System.Globalization;
+using Spectre.Console;
 using Spectre.Console.Rendering;
 using VideoGallery.Interfaces;
 using VideoGallery.Library;
@@ -7,17 +8,8 @@ using VideoGallery.Library.Parsing;
 
 namespace VideoGallery.CommandLine;
 
-public class AddVideo : ICommand
+public class AddVideo(Options options, Application application) : ICommand
 {
-    private readonly Options _options;
-    private readonly Application _application;
-
-    public AddVideo(Options options, Application application)
-    {
-        _options = options;
-        _application = application;
-    }
-
     public IRenderable Description() =>
         new Text("Downloads a video (if a URL is provided), and adds it to the video system");
 
@@ -29,13 +21,13 @@ public class AddVideo : ICommand
             throw new CommandArgumentException("Need a URL or filename");
         }
 
-        IVideoManager videoManager = VideoManagerFactory.Create(_options);
+        IVideoManager videoManager = VideoManagerFactory.Create(options);
         var (fileName, import) = await PrepareImport(urlOrFilePath);
 
-        AnsiConsole.MarkupLineInterpolated($"[yellow]File to be imported:[/] {fileName}");
-        if ((await _application.GetVideos(
+        AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]File to be imported:[/] {fileName}");
+        if ((await application.GetVideos(
                 new QuerySpec(
-                    "\"" + fileName.Replace("\"", "\\\"") + "\""),
+                    "\"" + fileName.Replace("\"", "\\\"", StringComparison.Ordinal) + "\""),
                 CancellationToken.None)).Length != 0)
         {
             AnsiConsole.MarkupLine("[red]You already have this video in the DB![/]");
@@ -49,10 +41,10 @@ public class AddVideo : ICommand
         AnsiConsole.WriteLine($"Duration: {duration:g}");
         var newVideo = new Video(id: Guid.NewGuid(), filename: fileName, duration: duration,
             numSequences: AskInteger("# of sequences:"), comments: AskText("[[Optional]] Comments:"));
-        var allTags = await _application.GetAllTagNames(CancellationToken.None);
+        var allTags = await application.GetAllTagNames(CancellationToken.None);
         var tagProposals = allTags.Select(tn => new TagProposal(tn)).ToArray();
         var tags = AskTags(tagProposals).Select(t => t.Name).ToArray();
-        var error = await _application.AddVideo(newVideo, tags, CancellationToken.None);
+        var error = await application.AddVideo(newVideo, tags, CancellationToken.None);
         if (error is not null)
         {
             AnsiConsole.MarkupLine($"[red]{error}[/]");
@@ -105,8 +97,8 @@ public class AddVideo : ICommand
     }
 
     private bool CanStream(string? format, int formatCount) =>
-        _options.Storage == "dropbox"
-        && (format is null ? formatCount <= 1 : !format.Contains('+'));
+        options.Storage == "dropbox"
+        && (format is null ? formatCount <= 1 : !format.Contains('+', StringComparison.Ordinal));
 
     private static string? AskFormat(IReadOnlyList<VideoFormat> formats)
     {
@@ -174,7 +166,7 @@ public class AddVideo : ICommand
             .Select(x => (x.Index % 2 == 0 ? "yellow" : "green", x.Item.Select(t => t.Name).Order()));
         foreach (var (color, tags) in forPrint)
         {
-            AnsiConsole.MarkupLineInterpolated($"[{color}]{string.Join(", ", tags)}[/]");
+            AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[{color}]{string.Join(", ", tags)}[/]");
         }
         var allTagNames = allTags.Select(t => t.Name).ToArray();
         TagProposal[] superTags;
@@ -183,20 +175,20 @@ public class AddVideo : ICommand
             var tagInput = _ip.Prompt("Tag list, comma-separated. Remove with -tag", allTagNames);
             var tagInputArray =
                 tagInput.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var removals = tagInputArray.Where(ti => ti.StartsWith('-')).Select(ti => ti[1..]).ToArray();
-            var additions = tagInputArray.Where(ti => !ti.StartsWith('-')).ToArray();
-            tagNames = tagNames.Except(removals).Union(additions).ToArray();
+            var removals = tagInputArray.Where(ti => ti.StartsWith('-', StringComparison.Ordinal)).Select(ti => ti[1..]).ToArray();
+            var additions = tagInputArray.Where(ti => !ti.StartsWith('-', StringComparison.Ordinal)).ToArray();
+            tagNames = [.. tagNames.Except(removals).Union(additions)];
             var existingTags = allTags.Where(t => tagNames.Contains(t.Name)).ToArray();
             var newTagNames = tagNames.Where(tn => allTags.All(t => t.Name != tn)).ToArray();
             superTags = [..existingTags, ..newTagNames.Select(x => new TagProposal(x))];
             if (existingTags.Length > 0)
-                AnsiConsole.MarkupLineInterpolated($"[green]{string.Join(", ", existingTags.Select(t => t.Name).Order())}[/]");
+                AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[green]{string.Join(", ", existingTags.Select(t => t.Name).Order())}[/]");
             if (newTagNames.Length > 0)
-                AnsiConsole.MarkupLineInterpolated($"[cyan]{string.Join(", ", newTagNames.Order())}[/]");
-            var error = _application.ValidateTags(superTags);
+                AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[cyan]{string.Join(", ", newTagNames.Order())}[/]");
+            var error = application.ValidateTags(superTags);
             if (error is not null)
             {
-                AnsiConsole.MarkupLineInterpolated($"[red]{error}[/]");
+                AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[red]{error}[/]");
                 continue;
             }
             

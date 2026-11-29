@@ -4,17 +4,8 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class WatchVideo : ICommand
+public class WatchVideo(VideoContext context, ShellContext shellContext) : ICommand
 {
-    private readonly VideoContext _context;
-    private readonly ShellContext _shellContext;
-
-    public WatchVideo(VideoContext context, ShellContext shellContext)
-    {
-        _context = context;
-        _shellContext = shellContext;
-    }
-
     public IRenderable Description()
     {
         return new Text("Marks a video as watched in a specific date");
@@ -29,14 +20,14 @@ public class WatchVideo : ICommand
         }
         
         var chosenVideo =
-            await _context.Videos.FindAsync(_shellContext.SelectedVideo(videoIndex))
+            await context.Videos.FindAsync(shellContext.SelectedVideo(videoIndex))
             ?? throw new Exception("Video not found");
         var watchedDate =
             ReadDate1(args)
             ?? ReadDate();
 
         chosenVideo.Watch(watchedDate);
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
     }
 
     public IRenderable Syntax() => new Text("video_number [watch_date]");

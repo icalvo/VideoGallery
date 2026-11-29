@@ -1,0 +1,74 @@
+# Analyzer / code-style config for VideoGallery (standalone or as submodule).
+# CA* from Directory.Build.props AnalysisMode=All; treated as errors via TreatWarningsAsErrors.
+root = true
+
+[*.{cs,vb}]
+dotnet_diagnostic.IDE0010.severity = error
+dotnet_diagnostic.IDE0028.severity = error
+dotnet_diagnostic.IDE0031.severity = error
+dotnet_diagnostic.IDE0074.severity = error
+dotnet_diagnostic.IDE0250.severity = error
+dotnet_diagnostic.IDE0251.severity = error
+dotnet_diagnostic.IDE0290.severity = error
+dotnet_diagnostic.IDE0301.severity = error
+dotnet_diagnostic.IDE0305.severity = error
+dotnet_diagnostic.IDE0370.severity = error
+
+csharp_style_prefer_primary_constructors = true:error
+dotnet_style_prefer_collection_expression = true:error
+dotnet_style_prefer_compound_assignment = true:error
+dotnet_style_null_propagation = true:error
+
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.DocumentationRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.LayoutRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.MaintainabilityRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.NamingRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.OrderingRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.ReadabilityRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.SpacingRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.SpecialRules.severity = none
+dotnet_diagnostic.SA0001.severity = none
+dotnet_diagnostic.SA1649.severity = none
+# Category-wide OrderingRules none does not always cover generated Program; silence explicitly.
+dotnet_diagnostic.SA1201.severity = none
+
+dotnet_diagnostic.SA1402.severity = error
+stylecop.maintainability.topLevelTypes = class, interface, enum
+
+# Domain/API noise that AnalysisMode=All elevates but is intentional here:
+# IWatch.Date is the watched-on date; yt-dlp URLs are often not System.Uri-shaped.
+dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1054.severity = none
+dotnet_diagnostic.CA1056.severity = none
+dotnet_diagnostic.CA1055.severity = none
+dotnet_diagnostic.CA1052.severity = none
+
+# ASP.NET Core / library: no sync-context ConfigureAwait requirement.
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.CA1303.severity = none
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+dotnet_diagnostic.CA2201.severity = none
+dotnet_diagnostic.CA1000.severity = none
+dotnet_diagnostic.CA1031.severity = none
+dotnet_diagnostic.CA1812.severity = none
+# Exe/web: public types are normal for CLI verbs, DI, Razor pages.
+dotnet_diagnostic.CA1515.severity = none
+# CLI option bags / Razor view-model arrays are intentional surface area.
+dotnet_diagnostic.CA1819.severity = none
+# Feature Startup types share a short name with Website.Startup by design.
+dotnet_diagnostic.CA1724.severity = none
+# Implicit conversions already expose FromString / named factories.
+dotnet_diagnostic.CA2225.severity = none
+# xUnit underscored names / InlineData arrays / EF migration arrays.
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.IDE0300.severity = none
+# Test helpers / page models: sealing is optional noise under AnalysisMode=All.
+dotnet_diagnostic.CA1852.severity = none
+dotnet_diagnostic.CA1859.severity = none
+
+[**/Tests/**/*.cs]
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.IDE0058.severity = silent

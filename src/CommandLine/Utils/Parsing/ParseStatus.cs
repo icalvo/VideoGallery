@@ -28,7 +28,9 @@ public record ParseStatus<T, TSeq>
 
     public T Value
     {
-        get => HasValue ? _value : throw new ArgumentException();
+        get => HasValue
+            ? _value ?? throw new InvalidOperationException("Parse status has no value.")
+            : throw new InvalidOperationException("Parse status has no value.");
         init
         {
             HasValue = true;
@@ -38,16 +40,4 @@ public record ParseStatus<T, TSeq>
 
     public TSeq[] Args { get; init; }
     public string? ErrorMessage { get; init; }
-}
-
-public record ParseStatus<T> : ParseStatus<T, string>
-{
-    public ParseStatus(string[] Args, string? ErrorMessage = null)
-        : base(Args, ErrorMessage)
-    {
-    }
-
-    public ParseStatus(T Value, string[] Args, string? ErrorMessage = null) : base(Value, Args, ErrorMessage)
-    {
-    }
 }

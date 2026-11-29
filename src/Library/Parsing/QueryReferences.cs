@@ -10,7 +10,7 @@ public static class QueryReferences
         if (IsReference(atom))
         {
             name = atom[1..^1];
-            return name.Length > 0 && !name.Contains('`');
+            return name.Length > 0 && !name.Contains('`', StringComparison.Ordinal);
         }
 
         name = "";

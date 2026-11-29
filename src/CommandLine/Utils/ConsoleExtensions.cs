@@ -4,7 +4,7 @@ public static class ConsoleExtensions
 {
     public static IDisposable Color(ConsoleColor fg, ConsoleColor bg) => new ColorDisposable(fg, bg);
     
-    private class ColorDisposable : IDisposable
+    private sealed class ColorDisposable : IDisposable
     {
         private readonly ConsoleColor _formerFgColor;
         private readonly ConsoleColor _formerBgColor;

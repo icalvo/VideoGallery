@@ -3,7 +3,7 @@
 public class BooleanExpressionParser
 {
     private List<Token> _tokens = [];
-    private int _position = 0;
+    private int _position;
 
     private BooleanExpressionParser()
     {

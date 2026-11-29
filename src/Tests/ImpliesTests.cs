@@ -16,7 +16,7 @@ public class ImpliesTests
         Assert.True(predicate([]));                    // ¬A ∨ B — both false → true
         Assert.True(predicate(["B"]));                 // ¬A ∨ B
         Assert.False(predicate(["A"]));                // A and not B → false
-        Assert.True(predicate(new HashSet<string> { "A", "B" })); // A and B → true
+        Assert.True(predicate(["A", "B"])); // A and B → true
     }
 
     [Fact]

@@ -4,16 +4,8 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class RecalculateCalculatedTags : ICommand
+public class RecalculateCalculatedTags(Application application) : ICommand
 {
-    private readonly Application _application;
-
-    public RecalculateCalculatedTags(Application application)
-    {
-        _application = application;
-    }
-
-
     public IRenderable Description()
     {
         return new Text("Recalculates the calculated tags for all videos");
@@ -21,7 +13,7 @@ public class RecalculateCalculatedTags : ICommand
 
     public Task Run(string[] args)
     {
-        return _application.RecalculateCalculatedTags(CancellationToken.None);
+        return application.RecalculateCalculatedTags(CancellationToken.None);
     }
 
     public IRenderable Syntax() => Text.Empty;

@@ -6,18 +6,14 @@ using VideoGallery.Library.Parsing;
 
 namespace VideoGallery.Library;
 
-public class Application : ITagValidation
+public class Application(
+    ILogger<Application> logger,
+    IDbContextFactory<VideoContext> dbFactory,
+    ITagValidation tagValidation) : ITagValidation
 {
-    private readonly ILogger<Application> _logger;
-    private readonly IDbContextFactory<VideoContext> _dbFactory;
-    private readonly ITagValidation _tagValidation;
-
-    public Application(ILogger<Application> logger, IDbContextFactory<VideoContext> dbFactory, ITagValidation tagValidation)
-    {
-        _logger = logger;
-        _dbFactory = dbFactory;
-        _tagValidation = tagValidation;
-    }
+    private readonly ILogger<Application> _logger = logger;
+    private readonly IDbContextFactory<VideoContext> _dbFactory = dbFactory;
+    private readonly ITagValidation _tagValidation = tagValidation;
 
     public static async Task<IDictionary<char, TagCategory>> CategoriesCodeDictionary(VideoContext ctx, CancellationToken ct) =>
         (await ctx.Categories.ToArrayAsync(ct)).ToFrozenDictionary(c => c.Code);
@@ -32,9 +28,8 @@ public class Application : ITagValidation
             VideoContext.AddSorting, 
             q,
             namedQueries).ToArrayAsync(ct);
-        return videos
-            .Select(v => new VideoDto(v, c => catColors[c]))
-            .ToArray();
+        return [.. videos
+            .Select(v => new VideoDto(v, c => catColors[c]))];
     }
     public async Task<string[]> GetAllTagNames(CancellationToken ct)
     {
@@ -159,7 +154,7 @@ public class Application : ITagValidation
             await context.Tags.AddAsync(tag, ct);
         }
 
-        return (createdTags.Concat(existingTags).ToArray(), null);
+        return ([.. createdTags.Concat(existingTags)], null);
     }
 
     public async Task UpdateVideo(Guid id, TimeSpan? duration, int numSequences, string? comments, CancellationToken ct)
@@ -243,7 +238,7 @@ public class Application : ITagValidation
             if (error is not null)
             {
                 video.AddTags(unprocessed);
-                _logger.LogError(error);
+                _logger.LogError("{Error}", error);
                 isError = true;
             }
         }
@@ -275,7 +270,7 @@ public class Application : ITagValidation
             }
         }
         if (calculatedTagNamesToAdd.Count == 0 && tagsToRemove.Count == 0) return null;
-        var (calculatedTags, error) = await AddTags(calculatedTagNamesToAdd.ToArray(), context, ct);
+        var (calculatedTags, error) = await AddTags([.. calculatedTagNamesToAdd], context, ct);
         if (error is not null) return error;
         var newTagSet = chosenVideo.Tags
             .UnionBy(calculatedTags, t => t.Id)
@@ -419,14 +414,14 @@ public class Application : ITagValidation
             from ranges
             order by dyear asc
             """, today).ToArrayAsync(ct);
-        return globalStats.Concat(yearlyStats).ToArray();
+        return [.. globalStats.Concat(yearlyStats)];
     }
 
     public async Task<VideoDto[]> GetVideosPerDate(DateOnly startDate, CancellationToken ct)
     {
         await using var context = await _dbFactory.CreateDbContextAsync(ct);
-        return (await context.Videos.Where(v => v.Watches.Any(w => w.Date >= startDate)).ToArrayAsync(ct))
-            .Select(v => new VideoDto(v)).ToArray();
+        return [.. (await context.Videos.Where(v => v.Watches.Any(w => w.Date >= startDate)).ToArrayAsync(ct))
+            .Select(v => new VideoDto(v))];
     }
 
     public async Task<NoVideoEvent[]> GetNoVideoEvents(CancellationToken ct)
@@ -509,5 +504,3 @@ public class Application : ITagValidation
         return await context.WatchDayComments.ToArrayAsync(ct);
     }
 }
-
-public record TagDetail(TagDto Tag, TagCategory Category, int VideosCount);

@@ -1,8 +1,6 @@
 ﻿namespace VideoGallery.Library.Infrastructure;
 
-public class NoopDisposable : IDisposable
+public sealed class NoopDisposable : IDisposable
 {
-    public void Dispose()
-    {
-    }
+    public void Dispose() => GC.SuppressFinalize(this);
 }

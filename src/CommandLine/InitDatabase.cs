@@ -4,15 +4,8 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class InitDatabase : ICommand
+public class InitDatabase(VideoContext context) : ICommand
 {
-    private readonly VideoContext _context;
-
-    public InitDatabase(VideoContext context)
-    {
-        _context = context;
-    }
-
     public IRenderable Description()
     {
         return new Text("Initializes and migrates the DB");
@@ -20,7 +13,7 @@ public class InitDatabase : ICommand
 
     public async Task Run(string[] args)
     {
-        await _context.Database.EnsureCreatedAsync();
+        await context.Database.EnsureCreatedAsync();
     }
 
     public IRenderable Syntax() => Text.Empty;

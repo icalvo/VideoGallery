@@ -1,12 +1,7 @@
 ﻿namespace VideoGallery.Library;
 
-public class WatchDayComment
+public class WatchDayComment(DateOnly date, string comment)
 {
-    public WatchDayComment(DateOnly date, string comment)
-    {
-        Date = date;
-        Comment = comment;
-    }
-    public string Comment { get; set; }
-    public DateOnly Date { get; private set; }
+    public string Comment { get; set; } = comment;
+    public DateOnly Date { get; private set; } = date;
 }

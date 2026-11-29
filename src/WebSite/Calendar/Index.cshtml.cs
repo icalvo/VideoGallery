@@ -4,38 +4,29 @@ using VideoGallery.Library;
 
 namespace VideoGallery.Website.Calendar;
 
-public record CalendarEvent(string Title, string Tooltip, Guid? Id = null, string? Description = null);
-public record CalendarDay(CalendarEvent[] Events, DateOnly Date, string? WatchDayComment);
-public class CalendarModel : PageModel
+public sealed class CalendarModel(Application application) : PageModel
 {
-    private readonly Application _application;
-
-    public CalendarModel(Application application)
-    {
-        _application = application;
-    }
-
     public CalendarDay[][]? Weeks { get; private set; }
     public YearlyStat[]? YearlyStats { get; private set; }
 
     public async Task OnGet(CancellationToken ct)
     {
-        var startDate = await _application.FirstEvent(ct) ?? new DateOnly(DateTime.Today.Year, 1, 1);
+        var startDate = await application.FirstEvent(ct) ?? new DateOnly(DateTime.Today.Year, 1, 1);
         startDate = new DateOnly(startDate.Year, startDate.Month, 1);
         var daysSinceMonday = ((int)startDate.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
         startDate = startDate.AddDays(-daysSinceMonday);
-        YearlyStats = await _application.GetYearlyStats(ct);
-        var vidsPerDate = (await _application.GetVideosPerDate(startDate, ct))
+        YearlyStats = await application.GetYearlyStats(ct);
+        var vidsPerDate = (await application.GetVideosPerDate(startDate, ct))
             .SelectMany(v => v.Watches.Select(w => new {w, v}))
             .WithoutNullsStr(x => x.w.Date, (x, d) => (x.w, x.v, d))
             .GroupBy(
                 x => x.d, 
-                x => new CalendarEvent(_application.VideoEventTitle(x.v), _application.VideoEventTooltip(x.v), x.v.Id, x.w.Description))
+                x => new CalendarEvent(application.VideoEventTitle(x.v), application.VideoEventTooltip(x.v), x.v.Id, x.w.Description))
             .ToDictionary(x => x.Key, x => x.ToList());
-        var comments = await _application.GetWatchDayComments(ct);
+        var comments = await application.GetWatchDayComments(ct);
         var commentsPerDate = comments.ToDictionary(x => x.Date, x => x.Comment);
 
-        var noVidEvents = await _application.GetNoVideoEvents(ct);
+        var noVidEvents = await application.GetNoVideoEvents(ct);
         foreach (var noVideoEvent in noVidEvents)
         {
             if (!vidsPerDate.ContainsKey(noVideoEvent.Date))
@@ -43,10 +34,10 @@ public class CalendarModel : PageModel
             vidsPerDate[noVideoEvent.Date].Add(new CalendarEvent("NO VID", ""));
         }
 
-        Weeks = Enumerate(startDate, DateOnly.FromDateTime(DateTime.Today))
+        Weeks = [.. Enumerate(startDate, DateOnly.FromDateTime(DateTime.Today))
             .Chunk(7)
             .Select(week => week
-                .Select(d => new CalendarDay(vidsPerDate.GetValueOrDefault(d)?.ToArray() ?? [], d, commentsPerDate.GetValueOrDefault(d))).ToArray()).ToArray();
+                .Select(d => new CalendarDay([.. vidsPerDate.GetValueOrDefault(d) ?? []], d, commentsPerDate.GetValueOrDefault(d))).ToArray())];
         return;
     }
     
@@ -54,7 +45,7 @@ public class CalendarModel : PageModel
     {
         try
         {
-            await _application.SetWatchDayComment(date, comment, ct);
+            await application.SetWatchDayComment(date, comment, ct);
             return new JsonResult(new { success = true });
         }
         catch (Exception ex)
@@ -67,7 +58,7 @@ public class CalendarModel : PageModel
     {
         try
         {
-            await _application.UpdateWatchDescription(videoId, date, description, ct);
+            await application.UpdateWatchDescription(videoId, date, description, ct);
             return new JsonResult(new { success = true });
         }
         catch (Exception ex)
@@ -80,7 +71,7 @@ public class CalendarModel : PageModel
     {
         try
         {
-            await _application.AddNoVideoEvent(date, ct);
+            await application.AddNoVideoEvent(date, ct);
             return new JsonResult(new { success = true });
         }
         catch (Exception ex)
@@ -93,7 +84,7 @@ public class CalendarModel : PageModel
     {
         try
         {
-            await _application.RemoveNoVideoEvent(date, ct);
+            await application.RemoveNoVideoEvent(date, ct);
             return new JsonResult(new { success = true });
         }
         catch (Exception ex)

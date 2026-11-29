@@ -6,10 +6,8 @@ using VideoGallery.Library.Parsing;
 
 namespace VideoGallery.Website.VideoGrid;
 
-internal class VideoGridModel : PageModel
+internal sealed class VideoGridModel(Application application) : PageModel
 {
-    private readonly Application _application;
-
     [BindProperty(SupportsGet = true)] public string? Search { get; set; }
 
     [BindProperty(SupportsGet = true)] public SortingType SortType { get; set; }
@@ -19,7 +17,7 @@ internal class VideoGridModel : PageModel
     public VideoDto[] Videos { get; private set; } = [];
     public int TotalVideosCount { get; private set; }
 
-public string[] AllTags { get; private set; } = [];
+    public string[] AllTags { get; private set; } = [];
 
     [BindProperty]
     public string? ReturnUrl { get; set; }
@@ -31,14 +29,9 @@ public string[] AllTags { get; private set; } = [];
 
     public HashSet<string> ReferencedQueryNames { get; set; } = [];
 
-    public VideoGridModel(Application application)
-    {
-        _application = application;
-    }
-
     public async Task<IActionResult> OnGet(CancellationToken ct)
     {
-        var standardQuery = await _application.GetStandardQuery(ct);
+        var standardQuery = await application.GetStandardQuery(ct);
         var qs = Request.QueryString;
         if (!qs.HasValue)
         {
@@ -47,47 +40,47 @@ public string[] AllTags { get; private set; } = [];
         
         var q = new QuerySpec (Search ?? "", SortType, SortField);
 
-        CustomQueries = await _application.GetCustomQueries(ct);
+        CustomQueries = await application.GetCustomQueries(ct);
         ReferencedQueryNames = QueryReferences.GetAllReferencedNames(CustomQueries.Select(cq => cq.Spec.Search));
-        AllTags = await _application.GetAllTagNames(ct);
-        Videos = await _application.GetVideos(q, ct);
-        TotalVideosCount = await _application.GetVideosCount(ct);
+        AllTags = await application.GetAllTagNames(ct);
+        Videos = await application.GetVideos(q, ct);
+        TotalVideosCount = await application.GetVideosCount(ct);
         return Page();
     }
 
     public async Task<IActionResult> OnPostEditVideoNumSequences(Guid videoId, int numsequences, CancellationToken ct)
     {
-        await _application.SetNumSequences(videoId, numsequences, ct);
+        await application.SetNumSequences(videoId, numsequences, ct);
         return RedirectToReturnUrl();
     }
     
     public async Task<IActionResult> OnPostWatchVideo(Guid videoId, DateOnly newDate, CancellationToken ct)
     {
-        await _application.WatchVideo(videoId, newDate, ct);
+        await application.WatchVideo(videoId, newDate, ct);
         return RedirectToReturnUrl();
     }
 
     public async Task<IActionResult> OnPostUnwatchVideo(Guid videoId, CancellationToken ct)
     {
-        await _application.UnwatchVideo(videoId, ct);
+        await application.UnwatchVideo(videoId, ct);
         return RedirectToReturnUrl();
     }
 
     public async Task<IActionResult> OnPostDeleteVideo(Guid videoId, CancellationToken ct)
     {
-        await _application.DeleteVideo(videoId, ct);
+        await application.DeleteVideo(videoId, ct);
         return RedirectToReturnUrl();
     }
 
     public async Task<IActionResult> OnPostDeleteVideoTag(Guid videoId, Guid tagId, CancellationToken ct)
     {
-        return RedirectToReturnUrl(await _application.DeleteTagsFromVideo(videoId, tagId, ct));
+        return RedirectToReturnUrl(await application.DeleteTagsFromVideo(videoId, tagId, ct));
     }
 
     public async Task<IActionResult> OnPostAddVideoTags(Guid videoId, string tags, CancellationToken ct)
     {
         var tagNames = tags.Split(',', StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
-        return RedirectToReturnUrl(await _application.AddTagsToVideo(videoId, tagNames, ct));
+        return RedirectToReturnUrl(await application.AddTagsToVideo(videoId, tagNames, ct));
     }
 
     public async Task<IActionResult> OnPostSaveQuery(string queryName, CancellationToken ct)
@@ -95,7 +88,7 @@ public string[] AllTags { get; private set; } = [];
         if (string.IsNullOrWhiteSpace(queryName))
             return RedirectToReturnUrl("Query name is required");
         var querySpec = new QuerySpec(Search ?? "", SortType, SortField);
-        await _application.UpsertCustomQuery(queryName, querySpec, ct);
+        await application.UpsertCustomQuery(queryName, querySpec, ct);
         return RedirectToPage("./Index", querySpec);
     }
 
@@ -103,13 +96,13 @@ public string[] AllTags { get; private set; } = [];
     {
         if (string.IsNullOrWhiteSpace(queryName) || string.IsNullOrWhiteSpace(newQueryName))
             return RedirectToReturnUrl("Query name and new name are required");
-        var error = await _application.RenameCustomQuery(queryName, newQueryName, ct);
+        var error = await application.RenameCustomQuery(queryName, newQueryName, ct);
         return RedirectToReturnUrl(error);
     }
     
     public async Task<IActionResult> OnPostDeleteQuery(string queryName, CancellationToken ct)
     {
-        var error = await _application.DeleteCustomQuery(queryName, ct);
+        var error = await application.DeleteCustomQuery(queryName, ct);
         return RedirectToReturnUrl(error);
     }
     

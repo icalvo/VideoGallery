@@ -7,19 +7,8 @@ using VideoGallery.Library.Infrastructure;
 
 namespace VideoGallery.CommandLine;
 
-public class OpenVideo : ICommand
+public class OpenVideo(VideoContext context, ShellContext shellContext, Options options) : ICommand
 {
-    private readonly VideoContext _context;
-    private readonly ShellContext _shellContext;
-    private readonly Options _options;
-
-    public OpenVideo(VideoContext context, ShellContext shellContext, Options options)
-    {
-        _context = context;
-        _shellContext = shellContext;
-        _options = options;
-    }
-
     public IRenderable Description()
     {
         return new Text("Opens a video with the default viewer");
@@ -33,10 +22,10 @@ public class OpenVideo : ICommand
             throw new CommandArgumentException("Need an video number");
         }
 
-        var video = await _context.Videos.FindAsync(_shellContext.SelectedVideo(videoIndex))
+        var video = await context.Videos.FindAsync(shellContext.SelectedVideo(videoIndex))
                     ?? throw new Exception("Video not found");
 
-        IVideoManager videoManager = VideoManagerFactory.Create(_options);
+        IVideoManager videoManager = VideoManagerFactory.Create(options);
         var fileToOpen = await videoManager.GetVideoSharedLink(video.Filename);
         ProcessStartInfo psi = new ProcessStartInfo
         {

@@ -1,11 +1,6 @@
 ﻿namespace VideoGallery.Library;
 
-public class NoVideoEvent
+public class NoVideoEvent(DateOnly date)
 {
-    public NoVideoEvent(DateOnly date)
-    {
-        Date = date;
-    }
-
-    public DateOnly Date { get; private set; }
+    public DateOnly Date { get; private set; } = date;
 }

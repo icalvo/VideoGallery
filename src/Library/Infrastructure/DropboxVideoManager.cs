@@ -5,20 +5,15 @@ using VideoGallery.Interfaces;
 
 namespace VideoGallery.Library.Infrastructure;
 
-public class DropboxVideoManager : IVideoManager
+public class DropboxVideoManager(IDropboxClientFactory clientFactory, string baseFolder) : IVideoManager
 {
     // Dropbox simple upload is limited to 150 MB; larger files need an upload session.
     private const long SimpleUploadLimitBytes = 150L * 1024 * 1024;
     private const int ChunkSizeBytes = 8 * 1024 * 1024;
 
-    private readonly IDropboxClientFactory _clientFactory;
-    private readonly string _baseFolder;
+    private readonly IDropboxClientFactory _clientFactory = clientFactory;
+    private readonly string _baseFolder = baseFolder + (baseFolder.EndsWith('/', StringComparison.Ordinal) ? "" : "/");
     private DropboxClient? _client;
-    public DropboxVideoManager(IDropboxClientFactory clientFactory, string baseFolder)
-    {
-        _clientFactory = clientFactory;
-        _baseFolder = baseFolder + (baseFolder.EndsWith('/') ? "" : "/");
-    }
 
     private async Task<DropboxClient> ClientInstance(CancellationToken ct)
     {
@@ -146,14 +141,14 @@ public class DropboxVideoManager : IVideoManager
             if (bytesRead == 0)
             {
                 await using var empty = new MemoryStream();
-                return await client.Files.UploadSessionFinishAsync(cursor, commit, contentHash: null!, empty);
+                return await client.Files.UploadSessionFinishAsync(cursor, commit, contentHash: null, empty);
             }
 
             await using var chunk = new MemoryStream(buffer, 0, bytesRead, writable: false);
             if (bytesRead < ChunkSizeBytes)
-                return await client.Files.UploadSessionFinishAsync(cursor, commit, contentHash: null!, chunk);
+                return await client.Files.UploadSessionFinishAsync(cursor, commit, contentHash: null, chunk);
 
-            await client.Files.UploadSessionAppendV2Async(cursor, close: false, contentHash: null!, chunk);
+            await client.Files.UploadSessionAppendV2Async(cursor, close: false, contentHash: null, chunk);
             offset += (ulong)bytesRead;
 
             if (knownLength is { } fileSize)

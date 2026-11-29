@@ -48,8 +48,8 @@ public class CustomScriptTagHelper : TagHelper
     {
         if (Location == Locations.page)
         {
-            if (context == null) throw new ArgumentNullException(nameof(context));
-            if (output == null) throw new ArgumentNullException(nameof(output));
+            ArgumentNullException.ThrowIfNull(context);
+            ArgumentNullException.ThrowIfNull(output);
 
             //get rendered script tag//
             string renderedTag;

@@ -1,4 +1,5 @@
-﻿using Spectre.Console;
+﻿using System.Globalization;
+using Spectre.Console;
 using Spectre.Console.Rendering;
 
 namespace VideoGallery.CommandLine;
@@ -37,7 +38,7 @@ public class Help : ICommand
             {
                 var matchingVerb = cmd.MatchingVerb(verbName);
                 var matchingCmd = matchingVerb.BuildCommand();
-                AnsiConsole.MarkupInterpolated($"[green]{matchingVerb.Name}[/] ");
+                AnsiConsole.MarkupInterpolated(CultureInfo.InvariantCulture, $"[green]{matchingVerb.Name}[/] ");
                 AnsiConsole.Write(matchingCmd.Syntax());
                 AnsiConsole.WriteLine();
                 AnsiConsole.Write(matchingCmd.Description());

@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Globalization;
+using Microsoft.EntityFrameworkCore;
 using Spectre.Console;
 using VideoGallery.Library;
 
@@ -56,9 +57,9 @@ public static class ListVideoService
         foreach (var video in videos)
         {
             grid.AddRow([
-                ..settings.PrintIndexes ? new[] {new Text(i.ToString())} : [],
+                ..settings.PrintIndexes ? new[] {new Text(i.ToString(CultureInfo.InvariantCulture))} : [],
                 new Text(video.Filename) { Overflow = Overflow.Ellipsis },
-                new Text(video.Duration.ToString("hh':'mm':'ss")),
+                new Text(video.Duration.ToString("hh':'mm':'ss", CultureInfo.InvariantCulture)),
                 new Text(video.Tags.FirstOrDefault(t => t.TagCategoryId == 'a')?.Name ?? string.Empty),
                 ]);
             i++;

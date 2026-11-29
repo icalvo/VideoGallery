@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace VideoGallery.Website;
 
-internal class HomeModel : PageModel
+internal sealed class HomeModel : PageModel
 {
     public IActionResult OnGet()
     {

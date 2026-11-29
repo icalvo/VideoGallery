@@ -39,7 +39,7 @@ public class ExecuteVerb : ICommand
 
     public Verb MatchingVerb(string arg)
     {
-        var matches = _verbs.Where(x => x.Name.StartsWith(arg)).ToArray();
+        var matches = _verbs.Where(x => x.Name.StartsWith(arg, StringComparison.Ordinal)).ToArray();
         return matches.Length switch
         {
             0 => throw new CommandArgumentException(

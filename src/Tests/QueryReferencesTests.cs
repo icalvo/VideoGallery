@@ -83,7 +83,7 @@ public class QueryReferencesTests
         var spec = new QuerySpec("`P`");
         var result = CompileWithNames(spec, namedQueries);
         Assert.True(result.IsFailure);
-        Assert.Contains("Circular", result.Match(_ => "", e => e));
+        Assert.Contains("Circular", result.Match(_ => "", e => e), StringComparison.Ordinal);
     }
 
     private static HashSet<string> Tags(params string[] tags) => [..tags];

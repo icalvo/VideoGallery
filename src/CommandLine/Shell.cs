@@ -7,28 +7,19 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class Shell : ICommand
+public class Shell(
+    VideoContext context,
+    Func<ShellContext, Verb[]> shellVerbsBuilder,
+    IEnumerable<Verb> generalVerbs) : ICommand
 {
-    private readonly VideoContext _context;
-    private readonly Func<ShellContext, Verb[]> _shellVerbsBuilder;
-    private readonly Verb[] _generalVerbs;
-
-    public Shell(
-        VideoContext context,
-        Func<ShellContext, Verb[]> shellVerbsBuilder,
-        IEnumerable<Verb> generalVerbs)
-    {
-        _context = context;
-        _shellVerbsBuilder = shellVerbsBuilder;
-        _generalVerbs = generalVerbs.ToArray();
-    }
+    private readonly Verb[] _generalVerbs = [.. generalVerbs];
 
     public IRenderable Description() => Text.Empty;
 
     public async Task Run(string[] args)
     {
         var shellContext = await BuildShellContext();
-        var shellVerbs = _shellVerbsBuilder(shellContext);
+        var shellVerbs = shellVerbsBuilder(shellContext);
         var allVerbs = _generalVerbs.Concat(shellVerbs).ToArray();
         var cmd = new ExecuteVerb(allVerbs);
         while (true)
@@ -66,7 +57,7 @@ public class Shell : ICommand
             PrintIndexes: true);
         var shellContext = new ShellContext(
             settings,
-            await ListVideoService.ShowVideos(_context, settings));
+            await ListVideoService.ShowVideos(context, settings));
         return shellContext;
     }
 }

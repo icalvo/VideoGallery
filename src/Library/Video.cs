@@ -2,31 +2,22 @@
 
 namespace VideoGallery.Library;
 
-public class Video : IVideo
+public class Video(
+    Guid id,
+    string filename,
+    TimeSpan duration,
+    int numSequences,
+    string? comments) : IVideo
 {
     private readonly HashSet<Tag> _tags = [];
     private readonly HashSet<Watch> _watches = [];
 
-    public Video(
-        Guid id,
-        string filename,
-        TimeSpan duration,
-        int numSequences,
-        string? comments)
-    {
-        Id = id;
-        Filename = filename;
-        Duration = duration;
-        NumSequences = numSequences;
-        Comments = comments;
-    }
-
-    public Guid Id { get; set; }
-    public string Filename { get; private set; }
-    public TimeSpan Duration { get; set; }
-    public int NumSequences { get; set; }
+    public Guid Id { get; set; } = id;
+    public string Filename { get; private set; } = filename;
+    public TimeSpan Duration { get; set; } = duration;
+    public int NumSequences { get; set; } = numSequences;
     public string TagsRep => Tags.Select(t => t.Name).OrderBy(x => x).StrJoin(", ");
-    public string? Comments { get; set; }
+    public string? Comments { get; set; } = comments;
     public IEnumerable<Watch> Watches => _watches;
     IEnumerable<ITag> IVideo.Tags => _tags;
     IEnumerable<IWatch> IVideo.Watches => _watches;

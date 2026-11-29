@@ -1,4 +1,5 @@
-﻿using System.Runtime.Loader;
+﻿using System.Reflection;
+using System.Runtime.Loader;
 using VideoGallery.Interfaces;
 
 namespace VideoGallery.Library.DefaultPlugin;
@@ -21,7 +22,7 @@ public static class PluginLocator
                 {
                     types = asm.GetTypes();
                 }
-                catch
+                catch (ReflectionTypeLoadException)
                 {
                     types = [];
                 }

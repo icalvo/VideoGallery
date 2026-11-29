@@ -1,22 +1,15 @@
-﻿using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+﻿using System.Globalization;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 
 namespace VideoGallery.Website.Auth;
 
-public class OidcEvents : OpenIdConnectEvents
+public class OidcEvents(IUserTokenStore store) : OpenIdConnectEvents
 {
-    private readonly IUserTokenStore _store;
-
-    public OidcEvents(IUserTokenStore store)
-    {
-        _store = store;
-    }
-
-
     public override async Task TokenValidated(TokenValidatedContext context)
     {
-        var exp = DateTimeOffset.UtcNow.AddSeconds(double.Parse(context.TokenEndpointResponse!.ExpiresIn));
+        var exp = DateTimeOffset.UtcNow.AddSeconds(double.Parse(context.TokenEndpointResponse!.ExpiresIn, CultureInfo.InvariantCulture));
 
-        await _store.StoreTokenAsync(context.Principal!, new UserToken
+        await store.StoreTokenAsync(context.Principal!, new UserToken
         {
             AccessToken = context.TokenEndpointResponse.AccessToken,
             AccessTokenType = context.TokenEndpointResponse.TokenType,
