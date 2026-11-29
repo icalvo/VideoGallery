@@ -404,6 +404,9 @@ FodyWeavers.xsd
 *.sln.iml
 .idea/
 
+# Local plugin injection override (see src/plugin.props.example)
+src/plugin.props
+
 ##
 ## Visual studio for Mac
 ##

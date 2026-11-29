@@ -18,7 +18,7 @@ A comprehensive video library management system built with .NET, featuring both 
 
 ## Prerequisites
 
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download) or later
+- [.NET 11.0 SDK](https://dotnet.microsoft.com/download) or later
 - [PostgreSQL](https://www.postgresql.org/) database server
 - (Optional) [yt-dlp](https://github.com/yt-dlp/yt-dlp) for video downloading functionality
 
@@ -158,7 +158,7 @@ VideoGallery/
 
 ## Technology Stack
 
-- **Framework**: .NET 10.0
+- **Framework**: .NET 11.0
 - **Database**: PostgreSQL with Entity Framework Core
 - **Web Framework**: ASP.NET Core with Razor Pages
 - **CLI Framework**: Custom shell with Spectre.Console
@@ -174,7 +174,7 @@ VideoGallery/
 - Dropbox.Api - Dropbox integration
 - CliWrap - Process execution wrapper
 - Microsoft.AspNetCore.Authentication.OpenIdConnect - Authentication
-- Duende.AccessTokenManagement - Token management
+- VideoGallery.Abstractions - Plugin contracts (also published as NuGet)
 
 ## Development
 
@@ -193,7 +193,57 @@ dotnet ef migrations add MigrationName --startup-project ../CommandLine/CommandL
 
 ### Plugin Development
 
-The application supports custom tag validation plugins. Create a class implementing `ITagValidation` and load it via the plugin system.
+Plugins implement `ITagValidation` from the `VideoGallery.Abstractions` package (or the Abstractions project reference). The implementation must be a public non-abstract class with a public parameterless constructor. Hosts pick up a plugin in this order:
+
+1. `Plugin:Path` — absolute or relative path to a DLL
+2. `Plugin:Assembly` — DLL name resolved from the host directory or `plugins/`
+3. A single DLL in the host `plugins/` folder
+4. Otherwise, scan output DLLs next to the library (used when a wrapper repo injects a `ProjectReference`)
+
+Website `appsettings.json` example:
+
+```json
+"Plugin": {
+  "Path": null,
+  "Assembly": "MyPlugin"
+}
+```
+
+CLI (user secrets or environment variables `Plugin__Path` / `Plugin__Assembly`):
+
+```bash
+dotnet user-secrets set "Plugin:Assembly" "MyPlugin" --project src/CommandLine
+```
+
+#### Path A — plugin only (lowest setup cost)
+
+Use when you do not need to change VideoGallery itself:
+
+```bash
+dotnet new install ./templates/plugin
+dotnet new vg-plugin -n MyPlugin
+```
+
+Reference the published `VideoGallery.Abstractions` package (GitHub Packages: `https://nuget.pkg.github.com/icalvo/index.json`), build, and drop the DLL into the host `plugins/` folder or set `Plugin:Assembly` / `Plugin:Path`.
+
+Publish a new Abstractions version by tagging `abstractions-v1.2.3` (see `.github/workflows/publish-abstractions.yml`).
+
+#### Path B — wrapper product (joint debug + commits)
+
+Use when you develop VideoGallery and a private/product plugin together (one working tree, commits to both remotes, submodule pins the VG SHA for releases):
+
+```bash
+dotnet new install ./templates/wrapper
+dotnet new vg-wrapper -n MyProduct
+cd MyProduct
+git submodule add https://github.com/icalvo/VideoGallery.git VideoGallery
+```
+
+`plugin.props` at the wrapper root sets `VideoGalleryPluginProject` so Website and CLI reference your plugin project automatically. Open the generated `.slnx` and F5.
+
+#### Path C — sibling checkout
+
+Clone VideoGallery and your plugin as siblings. Copy `src/plugin.props.example` to `src/plugin.props` (gitignored) and point `VideoGalleryPluginProject` at your plugin csproj.
 
 ## License
 

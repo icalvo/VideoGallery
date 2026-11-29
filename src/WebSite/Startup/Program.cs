@@ -22,7 +22,9 @@ namespace VideoGallery.Website.Startup
         {
             Environment.CurrentDirectory = Path.GetDirectoryName(typeof(Program).Assembly.Location) ?? Environment.CurrentDirectory;
             var builder = WebApplication.CreateBuilder(args);
-            var extensionType = PluginLocator.TryFindPluginType() ?? typeof(DefaultTagValidation);
+            var pluginOptions = builder.Configuration.GetSection(PluginOptions.SectionName).Get<PluginOptions>()
+                                ?? new PluginOptions();
+            var extensionType = PluginLocator.TryFindPluginType(pluginOptions) ?? typeof(DefaultTagValidation);
             builder.Services.TryAddScoped(typeof(ITagValidation), extensionType);
 
             MiscStartup.SetupBuilder(builder);

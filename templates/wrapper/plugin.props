@@ -1,0 +1,6 @@
+<Project>
+  <!-- Injects this product's plugin into VideoGallery host apps when building from the wrapper repo. -->
+  <PropertyGroup>
+    <VideoGalleryPluginProject>$(MSBuildThisFileDirectory)MyProduct\MyProduct.csproj</VideoGalleryPluginProject>
+  </PropertyGroup>
+</Project>

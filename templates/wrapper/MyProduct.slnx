@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="MyProduct/MyProduct.csproj" />
+  <Project Path="VideoGallery/src/Abstractions/Abstractions.csproj" />
+  <Project Path="VideoGallery/src/CommandLine/CommandLine.csproj" />
+  <Project Path="VideoGallery/src/Library/Library.csproj" />
+  <Project Path="VideoGallery/src/Tests/Tests.csproj" />
+  <Project Path="VideoGallery/src/WebSite/Website.csproj" />
+</Solution>

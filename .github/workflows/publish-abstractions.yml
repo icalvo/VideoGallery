@@ -1,0 +1,64 @@
+name: Publish Abstractions
+
+on:
+  push:
+    tags:
+      - 'abstractions-v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Package version to publish (e.g. 1.0.1). Leave empty to use the csproj Version.'
+        required: false
+        default: ''
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            VERSION="${GITHUB_REF_NAME#abstractions-v}"
+          elif [[ -n "${{ inputs.version }}" ]]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION=$(grep -oP '(?<=<Version>)[^<]+' src/Abstractions/Abstractions.csproj | head -1)
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Publishing VideoGallery.Abstractions $VERSION"
+
+      - name: Pack
+        run: >
+          dotnet pack src/Abstractions/Abstractions.csproj
+          -c Release
+          -p:Version=${{ steps.version.outputs.version }}
+          -o artifacts
+
+      - name: Add GitHub Packages source
+        run: >
+          dotnet nuget add source
+          "https://nuget.pkg.github.com/icalvo/index.json"
+          --name github
+          --username ${{ github.actor }}
+          --password ${{ secrets.GITHUB_TOKEN }}
+          --store-password-in-clear-text
+
+      - name: Push
+        run: >
+          dotnet nuget push artifacts/*.nupkg
+          --source github
+          --api-key ${{ secrets.GITHUB_TOKEN }}
+          --skip-duplicate

@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    Copy this file to plugin.props (gitignored) to inject a local plugin into
+    CommandLine and Website when developing VideoGallery and a plugin as siblings.
+
+    Example layout:
+      repos/VideoGallery/src/plugin.props
+      repos/MyPlugin/MyPlugin.csproj
+  -->
+  <PropertyGroup>
+    <VideoGalleryPluginProject>$(MSBuildThisFileDirectory)..\..\..\MyPlugin\MyPlugin.csproj</VideoGalleryPluginProject>
+  </PropertyGroup>
+</Project>

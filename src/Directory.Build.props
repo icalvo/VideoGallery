@@ -12,10 +12,20 @@
     <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
   </PropertyGroup>
 
-  <!-- When checked out under the Sugerencias wrapper repo, inject the plugin into host apps. -->
-  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)..\..\Sugerencias\Sugerencias.csproj')">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Sugerencias\Sugerencias.csproj"
-                      Condition="'$(MSBuildProjectFile)' == 'CommandLine.csproj' Or '$(MSBuildProjectFile)' == 'Website.csproj'" />
+  <!--
+    Plugin injection for dual-maintainer / wrapper layouts.
+    Set VideoGalleryPluginProject via:
+      - ../../plugin.props (wrapper product repo next to the VideoGallery submodule), or
+      - ./plugin.props (local sibling-checkout override; gitignored — see plugin.props.example), or
+      - an MSBuild property / env var already in scope.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)..\..\plugin.props"
+          Condition="'$(VideoGalleryPluginProject)' == '' And Exists('$(MSBuildThisFileDirectory)..\..\plugin.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)plugin.props"
+          Condition="'$(VideoGalleryPluginProject)' == '' And Exists('$(MSBuildThisFileDirectory)plugin.props')" />
+
+  <ItemGroup Condition="'$(VideoGalleryPluginProject)' != '' And Exists('$(VideoGalleryPluginProject)') And ('$(MSBuildProjectFile)' == 'CommandLine.csproj' Or '$(MSBuildProjectFile)' == 'Website.csproj')">
+    <ProjectReference Include="$(VideoGalleryPluginProject)" />
   </ItemGroup>
 
   <ItemGroup>

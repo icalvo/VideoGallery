@@ -15,6 +15,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="plugins\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="plugins" Condition="Exists('plugins')" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
     <PackageReference Include="Dropbox.Api" />
     <PackageReference Include="Npgsql" />

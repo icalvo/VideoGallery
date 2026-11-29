@@ -16,6 +16,7 @@ return;
 
 IConfiguration BuildConfiguration() =>
     new ConfigurationBuilder()
+        .AddEnvironmentVariables()
         .AddUserSecrets(
             Assembly.GetEntryAssembly()
             ?? throw new InvalidOperationException("No entry assembly."))
@@ -26,7 +27,12 @@ ICommand BuildMainCommand()
     var options = new Options(
         config["Storage:Folder"] ?? throw new Exception("Storage:Folder must be defined"), 
         config["Storage:Type"] ?? throw new Exception("Storage:Type must be defined"));
-    var pluginType = PluginLocator.TryFindPluginType();
+    var pluginOptions = new PluginOptions
+    {
+        Path = config["Plugin:Path"],
+        Assembly = config["Plugin:Assembly"],
+    };
+    var pluginType = PluginLocator.TryFindPluginType(pluginOptions);
     ITagValidation tagValidation =
         pluginType == null ? new DefaultTagValidation() :
         (ITagValidation)(Activator.CreateInstance(pluginType) ?? throw new Exception($"Failed to create plugin {pluginType.FullName}"));

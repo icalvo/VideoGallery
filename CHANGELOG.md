@@ -8,28 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Initial implementation of VideoGallery application
-- Command-line interface (CLI) with interactive shell mode
-- Web application with Razor Pages
-- PostgreSQL database backend with Entity Framework Core
-- Video management features (add, update, list, filter)
-- Tag system with categories and flexible tagging
-- Watch tracking functionality with date tracking
-- Calendar view for visualizing viewing patterns
-- Plugin system for extensible tag validation
-- Multi-storage backend support (FileSystem and Dropbox)
-- Video download capability using yt-dlp integration
-- OpenID Connect authentication for web interface
-- Advanced filtering and search capabilities
-- Video detail pages with metadata display
-- Grid view for browsing video collection
-- Calculated tags functionality
-- "No video" event registration
-- Support for video sequences and duration tracking
-- Year-over-year statistics tracking
+- Configurable plugin injection via `plugin.props` / `VideoGalleryPluginProject` (replaces hardcoded wrapper path)
+- Explicit plugin loading through `Plugin:Path`, `Plugin:Assembly`, or a `plugins/` folder
+- `VideoGallery.Abstractions` is packable and publishable to GitHub Packages (`abstractions-v*` tags)
+- `dotnet new` templates: `vg-plugin` (plugin-only) and `vg-wrapper` (submodule product layout)
+- Plugin locator unit tests
 
 ### Changed
-- N/A
+- Plugin discovery prefers explicit configuration over scanning host output DLLs
+- Plugin types must expose a public parameterless constructor (excludes DI-only types such as `Application`)
 
 ### Deprecated
 - N/A

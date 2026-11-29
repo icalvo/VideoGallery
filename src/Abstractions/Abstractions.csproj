@@ -6,7 +6,24 @@
     <Nullable>enable</Nullable>
     <RootNamespace>VideoGallery.Interfaces</RootNamespace>
     <AssemblyName>VideoGallery.Abstractions</AssemblyName>
-    <IsPackable>false</IsPackable>
+    <IsPackable>true</IsPackable>
+    <PackageId>VideoGallery.Abstractions</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>icalvo</Authors>
+    <Description>Plugin contracts for VideoGallery (ITagValidation and related abstractions).</Description>
+    <PackageTags>videogallery;plugins</PackageTags>
+    <PackageProjectUrl>https://github.com/icalvo/VideoGallery</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/icalvo/VideoGallery</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
 </Project>
