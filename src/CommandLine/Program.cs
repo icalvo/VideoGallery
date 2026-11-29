@@ -31,7 +31,7 @@ ICommand BuildMainCommand()
         pluginType == null ? new DefaultTagValidation() :
         (ITagValidation)(Activator.CreateInstance(pluginType) ?? throw new Exception($"Failed to create plugin {pluginType.FullName}"));
     var dbFactory = new SimpleDbContextFactory(cnxstr);
-    var application = new Application(NullLogger<Application>.Instance, dbFactory, tagValidation);
+    var application = new Application(NullLogger<Application>.Instance, dbFactory, tagValidation, VideoManagerFactory.Create(options));
     Verb[] generalVerbs =
     [
         new("add", () => new AddVideo(options, application)),

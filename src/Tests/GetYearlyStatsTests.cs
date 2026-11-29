@@ -33,7 +33,8 @@ public class GetYearlyStatsTests : IAsyncLifetime
         return new Application(
             NullLogger<Application>.Instance,
             factory,
-            new NoOpTagValidation());
+            new NoOpTagValidation(),
+            new NoOpVideoManager());
     }
 
     [Fact]
@@ -188,5 +189,16 @@ public class GetYearlyStatsTests : IAsyncLifetime
 
         public string VideoEventTitle(IVideo video) => "";
         public string VideoEventTooltip(IVideo video) => "";
+    }
+
+    private class NoOpVideoManager : IVideoManager
+    {
+        public Task Delete(string video, CancellationToken ct = default) => Task.CompletedTask;
+        public Task<bool> Exists(string video, CancellationToken ct = default) => Task.FromResult(false);
+        public Task<TimeSpan> GetDuration(string video, CancellationToken ct = default) => Task.FromResult(TimeSpan.Zero);
+        public Task<Stream> GetThumbnail(string video, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<string> GetVideoSharedLink(string video, CancellationToken ct = default) => Task.FromResult("");
+        public Task Upload(string filePath, CancellationToken ct = default) => Task.CompletedTask;
+        public Task Upload(Stream content, string fileName, CancellationToken ct = default) => Task.CompletedTask;
     }
 }

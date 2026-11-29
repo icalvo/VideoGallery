@@ -41,6 +41,7 @@ public static class AuthStartup
                 options.Scope.Add("profile");
                 options.Scope.Add("files.metadata.read");
                 options.Scope.Add("files.content.read");
+                options.Scope.Add("files.content.write");
                 options.Scope.Add("sharing.read");
                 options.Scope.Add("sharing.write");
 

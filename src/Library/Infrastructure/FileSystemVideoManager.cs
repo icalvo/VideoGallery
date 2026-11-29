@@ -7,6 +7,14 @@ namespace VideoGallery.Library.Infrastructure;
 
 public class FileSystemVideoManager(string videosFolder) : IVideoManager
 {
+    public Task Delete(string video, CancellationToken ct = default)
+    {
+        var path = Path.Combine(videosFolder, video);
+        if (File.Exists(path))
+            File.Delete(path);
+        return Task.CompletedTask;
+    }
+
     public Task Upload(string filePath, CancellationToken ct = default)
     {
         var fileName = Path.GetFileName(filePath);

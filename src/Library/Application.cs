@@ -9,11 +9,13 @@ namespace VideoGallery.Library;
 public class Application(
     ILogger<Application> logger,
     IDbContextFactory<VideoContext> dbFactory,
-    ITagValidation tagValidation) : ITagValidation
+    ITagValidation tagValidation,
+    IVideoManager videoManager) : ITagValidation
 {
     private readonly ILogger<Application> _logger = logger;
     private readonly IDbContextFactory<VideoContext> _dbFactory = dbFactory;
     private readonly ITagValidation _tagValidation = tagValidation;
+    private readonly IVideoManager _videoManager = videoManager;
 
     public static async Task<IDictionary<char, TagCategory>> CategoriesCodeDictionary(VideoContext ctx, CancellationToken ct) =>
         (await ctx.Categories.ToArrayAsync(ct)).ToFrozenDictionary(c => c.Code);
@@ -99,8 +101,11 @@ public class Application(
         _logger.LogInformation("Deleting [{Video}]", videoId);
         await using var context = await _dbFactory.CreateDbContextAsync(ct);
         var video = await context.Videos.FindAsync([videoId], ct);
-        if (video != null)
-            context.Videos.Remove(video);
+        if (video == null)
+            return;
+
+        await _videoManager.Delete(video.Filename, ct);
+        context.Videos.Remove(video);
         await context.SaveChangesAsync(ct);
     }
 

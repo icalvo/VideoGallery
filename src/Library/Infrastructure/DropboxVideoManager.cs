@@ -65,6 +65,20 @@ public class DropboxVideoManager(IDropboxClientFactory clientFactory, string bas
         return await downloadResponse.GetContentAsStreamAsync();
     }
 
+    public async Task Delete(string video, CancellationToken ct = default)
+    {
+        var client = await ClientInstance(ct);
+        var dropboxFilePath = _baseFolder + video;
+        try
+        {
+            await client.Files.DeleteV2Async(dropboxFilePath);
+        }
+        catch (ApiException<DeleteError> ex)
+            when (ex.ErrorResponse.IsPathLookup && ex.ErrorResponse.AsPathLookup.Value.IsNotFound)
+        {
+        }
+    }
+
     public async Task Upload(string filePath, CancellationToken ct = default)
     {
         await using var stream = File.OpenRead(filePath);
