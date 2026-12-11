@@ -469,6 +469,15 @@ public class Application(
         return await context.Categories.OrderBy(c => c.Name).ToArrayAsync(ct);
     }
 
+    public async Task<TagCategoryDetail[]> GetCategoryDetails(CancellationToken ct)
+    {
+        await using var context = await _dbFactory.CreateDbContextAsync(ct);
+        return await context.Categories
+            .OrderBy(c => c.Name)
+            .Select(c => new TagCategoryDetail(c, c.Tags.Count))
+            .ToArrayAsync(ct);
+    }
+
     public async Task<TagDetail[]> GetTags(CancellationToken ct)
     {
         await using var context = await _dbFactory.CreateDbContextAsync(ct);
@@ -479,15 +488,21 @@ public class Application(
     public async Task DeleteTag(Guid tagId, CancellationToken ct)
     {
         await using var context = await _dbFactory.CreateDbContextAsync(ct);
-        var tag = new Tag(tagId);
+        var tag = await context.Tags
+            .Include(t => t.Videos)
+            .FirstOrDefaultAsync(t => t.Id == tagId, ct);
+        if (tag is null) return;
         context.Tags.Remove(tag);
         await context.SaveChangesAsync(ct);
     }
-    
+
     public async Task DeleteCategory(char categoryId, CancellationToken ct)
     {
         await using var context = await _dbFactory.CreateDbContextAsync(ct);
-        var category = new TagCategory("", categoryId, new TagCategoryColor(""), new TagCategoryColor(""));
+        var category = await context.Categories
+            .Include(c => c.Tags)
+            .FirstOrDefaultAsync(c => c.Code == categoryId, ct);
+        if (category is null) return;
         context.Categories.Remove(category);
         await context.SaveChangesAsync(ct);
     }
@@ -497,6 +512,15 @@ public class Application(
         await using var context = await _dbFactory.CreateDbContextAsync(ct);
         var category = new TagCategory(name, categoryId, new TagCategoryColor(foregroundColor), new TagCategoryColor(backgroundColor));
         context.Categories.Add(category);
+        await context.SaveChangesAsync(ct);
+    }
+
+    public async Task UpdateCategory(char categoryId, string name, string foregroundColor, string backgroundColor, CancellationToken ct)
+    {
+        await using var context = await _dbFactory.CreateDbContextAsync(ct);
+        var category = await context.Categories.FindAsync([categoryId], ct);
+        if (category is null) return;
+        category.Update(name, new TagCategoryColor(foregroundColor), new TagCategoryColor(backgroundColor));
         await context.SaveChangesAsync(ct);
     }
 

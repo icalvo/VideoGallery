@@ -8,4 +8,11 @@ public class TagCategory(string name, char code, TagCategoryColor foregroundColo
     public TagCategoryColor BackgroundColor { get; private set; } = backgroundColor;
     public ICollection<Tag> Tags { get; } = [];
     public static TagCategory Default(char code) => new("", code, "white", "black");
+
+    public void Update(string name, TagCategoryColor foregroundColor, TagCategoryColor backgroundColor)
+    {
+        Name = name;
+        ForegroundColor = foregroundColor;
+        BackgroundColor = backgroundColor;
+    }
 }

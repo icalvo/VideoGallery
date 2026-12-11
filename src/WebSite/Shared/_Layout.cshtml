@@ -1,6 +1,7 @@
 ﻿@using VideoGallery.Website.Calendar
 @using VideoGallery.Website.Help
 @using VideoGallery.Website.Tags
+@using VideoGallery.Website.TagCategories
 @using VideoGallery.Website.VideoGrid
 <!DOCTYPE html>
 <html lang="en">
@@ -42,6 +43,9 @@
                     </li>
                     <li class="nav-item">
                         <a tabindex="1" class="nav-link @(Model is TagsModel ? "active" : "")" aria-current="@(Model is TagsModel ? "page" : "")" asp-page="/Tags/Index">Tags</a>
+                    </li>
+                    <li class="nav-item">
+                        <a tabindex="1" class="nav-link @(Model is TagCategoriesModel ? "active" : "")" aria-current="@(Model is TagCategoriesModel ? "page" : "")" asp-page="/TagCategories/Index">Categories</a>
                     </li>
                     <li class="nav-item">
                         <a tabindex="1" class="nav-link @(Model is HelpModel ? "active" : "")" aria-current="@(Model is HelpModel ? "page" : "")" asp-page="/Help/Index">Help</a>

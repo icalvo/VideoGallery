@@ -1,0 +1,116 @@
+@page
+@model TagCategoriesModel
+@{
+    ViewData["Title"] = "Tag Categories";
+}
+<div>
+    <form asp-page-handler="CreateCategory" method="post" class="row mb-4 g-3 align-items-center">
+        <div class="col-1">
+            <label for="categoryCode" class="visually-hidden">Code</label>
+            <input type="text" id="categoryCode" name="categoryId" placeholder="Code" class="form-control" />
+        </div>
+        <div class="col-2">
+            <label for="categoryName" class="visually-hidden">Name</label>
+            <input type="text" id="categoryName" name="categoryName" placeholder="Name" class="form-control" />
+        </div>
+        <div class="col-auto d-flex align-items-center gap-2">
+            <label for="foregroundColor" class="form-label mb-0">Foreground</label>
+            <input type="color" id="foregroundColor" name="foregroundColor" class="form-control form-control-color"
+                   value="#ffffff" />
+        </div>
+        <div class="col-auto d-flex align-items-center gap-2">
+            <label for="backgroundColor" class="form-label mb-0">Background</label>
+            <input type="color" id="backgroundColor" name="backgroundColor" class="form-control form-control-color"
+                   value="#ff0000" />
+        </div>
+        <div class="col-auto" style="min-width: 6rem;"></div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary" style="width: 6.5rem;">Create</button>
+        </div>
+    </form>
+    @foreach (var item in Model.Categories)
+    {
+        var category = item.Category;
+        <form method="post" class="row mb-2 g-3 align-items-center">
+            <div class="col-1">
+                <label for="categoryCode-@category.Code" class="visually-hidden">Code</label>
+                <input type="text" id="categoryCode-@category.Code" value="@category.Code" disabled
+                       class="form-control" />
+                <input type="hidden" name="categoryId" value="@category.Code" />
+            </div>
+            <div class="col-2">
+                <label for="categoryName-@category.Code" class="visually-hidden">Name</label>
+                <input type="text" id="categoryName-@category.Code" name="categoryName" value="@category.Name"
+                       class="form-control" />
+            </div>
+            <div class="col-auto d-flex align-items-center gap-2">
+                <label for="foregroundColor-@category.Code" class="form-label mb-0">Foreground</label>
+                <input type="color" id="foregroundColor-@category.Code" name="foregroundColor"
+                       class="form-control form-control-color"
+                       value="@TagCategoriesModel.ToHexColor(category.ForegroundColor.CssName)" />
+            </div>
+            <div class="col-auto d-flex align-items-center gap-2">
+                <label for="backgroundColor-@category.Code" class="form-label mb-0">Background</label>
+                <input type="color" id="backgroundColor-@category.Code" name="backgroundColor"
+                       class="form-control form-control-color"
+                       value="@TagCategoriesModel.ToHexColor(category.BackgroundColor.CssName)" />
+            </div>
+            <div class="col-auto" style="min-width: 6rem;">
+                <a asp-page="/Tags/Index" asp-fragment="category-@category.Code">@item.TagsCount @(item.TagsCount == 1 ? "tag" : "tags")</a>
+            </div>
+            <div class="col-auto">
+                <button type="submit" asp-page-handler="UpdateCategory" class="btn btn-primary" style="width: 6.5rem;">Update</button>
+            </div>
+            <div class="col-auto">
+                @if (item.TagsCount == 0)
+                {
+                    <button type="submit" asp-page-handler="DeleteCategory" class="btn btn-danger">Delete</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-danger"
+                            data-bs-toggle="modal" data-bs-target="#deleteCategoryModal"
+                            data-category-id="@category.Code"
+                            data-category-name="@category.Name"
+                            data-tags-count="@item.TagsCount">Delete</button>
+                }
+            </div>
+        </form>
+    }
+</div>
+
+<div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteCategoryModalLabel">Delete category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteCategoryMessage" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-page-handler="DeleteCategory" method="post" class="d-inline">
+                    <input type="hidden" name="categoryId" id="deleteCategoryId" />
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('deleteCategoryModal')?.addEventListener('show.bs.modal', event => {
+            const button = event.relatedTarget;
+            const id = button.getAttribute('data-category-id');
+            const name = button.getAttribute('data-category-name');
+            const count = Number(button.getAttribute('data-tags-count'));
+            const tagWord = count === 1 ? 'tag' : 'tags';
+            document.getElementById('deleteCategoryId').value = id;
+            document.getElementById('deleteCategoryMessage').textContent =
+                `Deleting category "${name}" (${id}:) will permanently delete its ${count} ${tagWord} and remove them from any videos that use them. The videos themselves will not be deleted.`;
+        });
+    </script>
+}

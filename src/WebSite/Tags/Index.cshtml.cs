@@ -22,19 +22,6 @@ internal sealed class TagsModel(Application application) : PageModel
         return RedirectToPage();
     }
 
-    public async Task<IActionResult> OnPostDeleteCategory(char categoryId, CancellationToken ct)
-    {
-        await application.DeleteCategory(categoryId, ct);
-        return RedirectToPage();
-    }
-
-    public async Task<IActionResult> OnPostCreateCategory(
-        char categoryId, string categoryName, string foregroundColor, string backgroundColor, CancellationToken ct)
-    {
-        await application.CreateCategory(categoryId, categoryName, foregroundColor, backgroundColor, ct);
-        return RedirectToPage();
-    }
-
     public async Task<IActionResult> OnPostCreateTag(char categoryId, string tagName, CancellationToken ct)
     {
         await application.CreateTag(categoryId, tagName, ct);

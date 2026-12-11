@@ -4,62 +4,45 @@
     ViewData["Title"] = "Tags";
 }
 <div>
-    <form asp-page-handler="CreateCategory" method="post" class="row my-3 g-3 align-items-center">
-        <div class="col-1">
-            <label for="categoryCode" class="visually-hidden">Code</label>
-            <input type="text" id="categoryCode" name="categoryId" placeholder="Code" class="form-control" />
-        </div>
-        <div class="col-2">
-            <label for="categoryName" class="visually-hidden">Name</label>
-            <input type="text" id="categoryName" name="categoryName" placeholder="Name" class="form-control" />
-        </div>
-        <div class="col-auto d-flex align-items-center gap-2">
-            <label for="foregroundColor" class="form-label mb-0">Foreground</label>
-            <input type="color" id="foregroundColor" name="foregroundColor" class="form-control form-control-color"
-                   value="#ffffff" />
-        </div>
-        <div class="col-auto d-flex align-items-center gap-2">
-            <label for="backgroundColor" class="form-label mb-0">Background</label>
-            <input type="color" id="backgroundColor" name="backgroundColor" class="form-control form-control-color"
-                   value="#ff0000" />
-        </div>
-        <div class="col-auto">
-            <button type="submit" class="btn btn-primary text-nowrap">Create category</button>
-        </div>
-    </form>
     @foreach (var category in Model.Categories)
     {
         var tags = Model.TagDetails
             .Where(t => t.Category.Code == category.Code)
             .OrderBy(t => t.Tag.Name);
-        <h1 class="d-flex align-items-center gap-2">
+        <h1 id="category-@category.Code" class="d-flex align-items-center justify-content-center gap-2 mt-4">
             @category.Name
-            <form asp-page-handler="DeleteCategory" method="post" class="d-inline mb-0">
-                <input type="hidden" name="categoryId" value="@category.Code" />
-                <button type="submit"
-                        class="btn btn-danger btn-sm rounded-circle d-inline-flex align-items-center justify-content-center p-0"
-                        style="width: 1.75rem; height: 1.75rem; line-height: 1;"
-                        aria-label="Delete category">×</button>
-            </form>
         </h1>
         <div class="d-flex flex-row justify-content-center flex-wrap gap-3">
             @foreach (var tag in tags)
             {
                 <div class="block rounded-lg bg-white shadow-lg dark:bg-neutral-700 text-center">
-                    <h2 class="d-flex align-items-center justify-content-between px-2 gap-2"
+                    <h2 class="d-flex align-items-center justify-content-between px-2 pb-2 gap-2"
                         style="color: @category.ForegroundColor.CssName; background-color: @category.BackgroundColor.CssName">
                         <span>@tag.Tag.Name</span>
-                        <form asp-page-handler="DeleteTag" method="post" class="d-inline mb-0">
-                            <input type="hidden" name="tagId" value="@tag.Tag.Id" />
-                            <button type="submit"
+                        @if (tag.VideosCount == 0)
+                        {
+                            <form asp-page-handler="DeleteTag" method="post" class="d-inline mb-0">
+                                <input type="hidden" name="tagId" value="@tag.Tag.Id" />
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm rounded-circle d-inline-flex align-items-center justify-content-center p-0"
+                                        style="width: 1.5rem; height: 1.5rem; line-height: 1;"
+                                        aria-label="Delete tag">×</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button type="button"
                                     class="btn btn-danger btn-sm rounded-circle d-inline-flex align-items-center justify-content-center p-0"
                                     style="width: 1.5rem; height: 1.5rem; line-height: 1;"
-                                    aria-label="Delete tag">×</button>
-                        </form>
+                                    aria-label="Delete tag"
+                                    data-bs-toggle="modal" data-bs-target="#deleteTagModal"
+                                    data-tag-id="@tag.Tag.Id"
+                                    data-tag-name="@tag.Tag.Name"
+                                    data-videos-count="@tag.VideosCount">×</button>
+                        }
                     </h2>
                     <div class="p-3">
-                        <p class="fw-bold mb-0">Videos: <a asp-page="/VideoGrid/Index" asp-route-search="@tag.Tag.Name">@tag.VideosCount
-                            videos</a></p>
+                        <p class="fw-bold mb-0">Videos: <a asp-page="/VideoGrid/Index" asp-route-search="@tag.Tag.Name">@tag.VideosCount @(tag.VideosCount == 1 ? "video" : "videos")</a></p>
                         <form asp-page-handler="RenameTag" method="post" class="d-flex flex-column gap-2 mt-3">
                             <div>
                                 <label class="visually-hidden">Name</label>
@@ -85,10 +68,46 @@
                             <input type="text" id="tagName-@category.Code" name="tagName" placeholder="Tag name"
                                    class="form-control" />
                         </div>
-                        <button type="submit" class="btn btn-primary">Create tag</button>
+                        <button type="submit" class="btn btn-primary">Create</button>
                     </form>
                 </div>
             </div>
         </div>
     }
+</div>
+
+<div class="modal fade" id="deleteTagModal" tabindex="-1" aria-labelledby="deleteTagModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteTagModalLabel">Delete tag</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteTagMessage" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-page-handler="DeleteTag" method="post" class="d-inline">
+                    <input type="hidden" name="tagId" id="deleteTagId" />
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
     </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('deleteTagModal')?.addEventListener('show.bs.modal', event => {
+            const button = event.relatedTarget;
+            const id = button.getAttribute('data-tag-id');
+            const name = button.getAttribute('data-tag-name');
+            const count = Number(button.getAttribute('data-videos-count'));
+            const videoWord = count === 1 ? 'video' : 'videos';
+            document.getElementById('deleteTagId').value = id;
+            document.getElementById('deleteTagMessage').textContent =
+                `Deleting tag "${name}" will remove it from ${count} ${videoWord}. The videos themselves will not be deleted.`;
+        });
+    </script>
+}
