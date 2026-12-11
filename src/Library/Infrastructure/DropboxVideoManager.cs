@@ -56,6 +56,14 @@ public class DropboxVideoManager(IDropboxClientFactory clientFactory, string bas
         return link.Url;
     }
 
+    public async Task<string> GetVideoStreamLink(string video, CancellationToken ct = default)
+    {
+        var client = await ClientInstance(ct);
+        var filePath = _baseFolder + video;
+        var result = await client.Files.GetTemporaryLinkAsync(filePath);
+        return result.Link;
+    }
+
     public async Task<Stream> GetThumbnail(string video, CancellationToken ct = default)
     {
         var client = await ClientInstance(ct);

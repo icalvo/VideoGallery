@@ -9,33 +9,32 @@
     ViewData["Title"] = "Video grid";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-    <div class="d-flex flex-wrap gap-1">
-        @foreach (var customQuery in Model.CustomQueries)
-        {
-            <a class="btn btn-primary btn-sm" href="@Url.Page("./Index", customQuery.Spec)">
-                @customQuery.Label
-                @if (!customQuery.IsDefaultQuery && !Model.ReferencedQueryNames.Contains(customQuery.Label))
-                {
+<div class="d-flex flex-wrap align-items-center gap-1 mb-2">
+    @foreach (var customQuery in Model.CustomQueries)
+    {
+        <a class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1" href="@Url.Page("./Index", customQuery.Spec)">
+            <span>@customQuery.Label</span>
+            @if (!customQuery.IsDefaultQuery)
+            {
+                <button type="button" class="badge rounded-pill text-bg-warning"
+                        data-bs-toggle="modal" data-bs-target="#renameQueryModal"
+                        data-query-name="@customQuery.Label"
+                        onclick="event.preventDefault();"
+                        title="Rename query" aria-label="Rename query"><i class="bi bi-pencil-fill"></i></button>
+            }
+            @if (!customQuery.IsDefaultQuery && !Model.ReferencedQueryNames.Contains(customQuery.Label))
+            {
                 <form asp-page-handler="DeleteQuery" method="post" class="d-inline" asp-route-returnUrl="@Request.GetEncodedPathAndQuery()">
                     <input type="hidden" name="queryName" value="@customQuery.Label"/>
-                    <button type="submit" class="badge rounded-pill text-bg-danger">×</button>
+                    <button type="submit" class="badge rounded-pill text-bg-danger" title="Delete query" aria-label="Delete query">×</button>
                 </form>
-                }
-            </a>
-        }
-    </div>
-    <form method="post" asp-page-handler="RenameQuery" class="ms-auto" asp-route-returnUrl="@Request.GetEncodedPathAndQuery()">
-        <div class="input-group input-group-sm">
-            <input type="text" class="form-control" name="queryName" placeholder="Query name" />
-            <input type="text" class="form-control" name="newQueryName" placeholder="New name" />
-            <button type="submit" class="btn btn-warning">Rename</button>
-        </div>
-    </form>
+            }
+        </a>
+    }
 </div>
 <div class="text-center">
-    <form method="get" class="row my-3 g-3">
-        <div class="col-9">
+    <form method="get" class="row my-3 g-3 align-items-center">
+        <div class="col">
             <label for="Search" class="visually-hidden">Search</label>
             <div class="input-group">
                 <input id="Search" type="text" asp-for="Search" class="form-control" placeholder="Search" tabindex="0" />
@@ -44,11 +43,11 @@
         </div>
         <input type="hidden" asp-for="SortField"></input>
         <input type="hidden" asp-for="SortType"></input>
-        @Html.AntiForgeryToken()
-        <button type="submit" class="col-1 btn btn-primary" tabindex="0">Search</button>
-        <div class="input-group col-2">
-            <input type="text" class="form-control" name="queryName" placeholder="Query name" />
-            <button type="submit" formmethod="post" asp-page-handler="SaveQuery" class="btn btn-danger" asp-route-returnUrl="@Request.GetEncodedPathAndQuery()">Save query</button>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary" tabindex="0">Search</button>
+        </div>
+        <div class="col-auto">
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#saveQueryModal">Save</button>
         </div>
     </form>
     @if (Model.ErrorMessage != null)
@@ -61,7 +60,7 @@
     <table class="table table-borderless">
         <thead class="sticky-top">
         <tr>
-            <th scope="col">
+            <th scope="col" class="text-nowrap">
                 Filename
                 <a asp-page="./Index"
                    asp-route-Search="@Model.Search"
@@ -70,7 +69,7 @@
                    <partial name="_SortingTypeIcon" model="Model.SortField == nameof(Video.Filename) ? Model.SortType : SortingType.None" />
                 </a>
             </th>
-            <th scope="col">Duration
+            <th scope="col" class="text-nowrap">Duration
                 <a asp-page="./Index"
                    asp-route-Search="@Model.Search"
                    asp-route-SortType="@(Model.SortField == nameof(Video.Duration) ? Model.SortType.Next() : SortingType.Ascending)"
@@ -78,9 +77,9 @@
                     <partial name="_SortingTypeIcon" model="Model.SortField == nameof(Video.Duration) ? Model.SortType : SortingType.None" />
                 </a>
             </th>
-            <th scope="col"># seqs</th>
+            <th scope="col" class="text-nowrap"># seqs</th>
             <th scope="col">Tags</th>
-            <th scope="col">Comments
+            <th scope="col" class="text-nowrap">Comments
                 <a asp-page="./Index"
                    asp-route-Search="@Model.Search"
                    asp-route-SortType="@(Model.SortField == nameof(Video.Comments) ? Model.SortType.Next() : SortingType.Ascending)"
@@ -88,7 +87,7 @@
                     <partial name="_SortingTypeIcon" model="Model.SortField == nameof(Video.Comments) ? Model.SortType : SortingType.None" />
                 </a>
             </th>
-            <th scope="col">View date
+            <th scope="col" class="text-nowrap">View date
                 <a asp-page="./Index"
                    asp-route-Search="@Model.Search"
                    asp-route-SortType="@(Model.SortField == nameof(VideoExtensions.LastViewDate) ? Model.SortType.Next() : Model.SortType)"
@@ -113,7 +112,7 @@
                 <td>
                     <form asp-page-handler="EditVideoNumSequences" method="post" asp-route-returnUrl="@Request.GetEncodedPathAndQuery()">
                         <input type="hidden" name="videoId" value="@video.Id"/>
-                        <input type="number" class="form-control" value="@video.NumSequences" name="numsequences">
+                        <input type="number" class="form-control text-end" style="width: 5rem;" value="@video.NumSequences" name="numsequences">
                     </form>
                 </td>
                 <td>
@@ -121,26 +120,28 @@
                 </td>
                 <td>@video.Comments</td>
                 <td>
-                    <form asp-page-handler="WatchVideo" method="post" asp-route-returnUrl="@Request.GetEncodedPathAndQuery()">
-                        <div class="input-group">
-                            @if (video.LastViewDate() != null)
-                            {
-                                <div class="input-group-text bg-success-subtle">@video.LastViewDate()?.ToString("yyyy-MM-dd")</div>
-                            }
-                            else if (video.Watches.Any())
-                            {
-                                <div class="input-group-text bg-success-subtle">W</div>
-                            }
-                            <input type="date" class="form-control" name="newDate" value="@DateOnly.FromDateTime(DateTime.Now.AddHours(-22)).ToString("O")"/>
-                            <input type="hidden" name="videoId" value="@video.Id"/>
-                            <button type="submit" class="btn btn-primary">Watch</button>
-                        </div>
-                    </form>
+                    <div class="d-flex align-items-center justify-content-end gap-2">
+                        @if (video.LastViewDate() != null)
+                        {
+                            <span class="badge text-bg-success">@video.LastViewDate()?.ToString("yyyy-MM-dd")</span>
+                        }
+                        else if (video.Watches.Any())
+                        {
+                            <span class="badge text-bg-success">W</span>
+                        }
+                        <button type="button" class="btn btn-primary btn-sm"
+                                data-bs-toggle="modal" data-bs-target="#watchModal"
+                                data-video-id="@video.Id"
+                                data-video-filename="@video.Filename"
+                                data-watches="@System.Text.Json.JsonSerializer.Serialize(video.Watches.OrderByDescending(w => w.Date).Select(w => w.Date?.ToString("yyyy-MM-dd") ?? "Unknown date"))">
+                            Watch
+                        </button>
+                    </div>
                 </td>
                 <td>
                     <form asp-page-handler="DeleteVideo" method="post" asp-route-returnUrl="@Request.GetEncodedPathAndQuery()">
                         <input type="hidden" name="videoId" value="@video.Id"/>
-                        <button type="submit" class="btn btn-danger">Delete</button>
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                     </form>
                 </td>
             </tr>
@@ -148,3 +149,119 @@
         </tbody>
     </table>
 </div>
+
+<div class="modal fade" id="watchModal" tabindex="-1" aria-labelledby="watchModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="watchModalLabel">Watches</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="watchModalFilename" class="fw-semibold text-break mb-3"></p>
+                <ul id="watchModalList" class="list-group mb-3"></ul>
+                <p id="watchModalEmpty" class="text-muted mb-3 d-none">No watches recorded yet.</p>
+                <form asp-page-handler="WatchVideo" method="post" asp-route-returnUrl="@Request.GetEncodedPathAndQuery()">
+                    <input type="hidden" name="videoId" id="watchModalVideoId" />
+                    <div class="input-group">
+                        <input type="date" class="form-control" name="newDate" value="@DateOnly.FromDateTime(DateTime.Now.AddHours(-22)).ToString("O")" />
+                        <button type="submit" class="btn btn-primary">Add watch</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="renameQueryModal" tabindex="-1" aria-labelledby="renameQueryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="renameQueryModalLabel">Rename query</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" asp-page-handler="RenameQuery" asp-route-returnUrl="@Request.GetEncodedPathAndQuery()">
+                <div class="modal-body">
+                    <input type="hidden" name="queryName" id="renameQueryOldName" />
+                    <label for="renameQueryNewName" class="form-label">New name</label>
+                    <input type="text" class="form-control" name="newQueryName" id="renameQueryNewName" placeholder="New name" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning">Rename</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="saveQueryModal" tabindex="-1" aria-labelledby="saveQueryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="saveQueryModalLabel">Save query</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" asp-page-handler="SaveQuery" asp-route-returnUrl="@Request.GetEncodedPathAndQuery()">
+                <div class="modal-body">
+                    <input type="hidden" name="Search" id="saveQuerySearch" value="@Model.Search" />
+                    <input type="hidden" name="SortField" value="@Model.SortField" />
+                    <input type="hidden" name="SortType" value="@Model.SortType" />
+                    <label for="saveQueryName" class="form-label">Query name</label>
+                    <input type="text" class="form-control" name="queryName" id="saveQueryName" placeholder="Query name" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Save query</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('renameQueryModal')?.addEventListener('show.bs.modal', event => {
+            const button = event.relatedTarget;
+            const queryName = button.getAttribute('data-query-name') || '';
+            document.getElementById('renameQueryOldName').value = queryName;
+            const newNameInput = document.getElementById('renameQueryNewName');
+            newNameInput.value = queryName;
+        });
+
+        document.getElementById('saveQueryModal')?.addEventListener('show.bs.modal', () => {
+            const searchInput = document.getElementById('Search');
+            if (searchInput) {
+                document.getElementById('saveQuerySearch').value = searchInput.value;
+            }
+        });
+
+        document.getElementById('watchModal')?.addEventListener('show.bs.modal', event => {
+            const button = event.relatedTarget;
+            const videoId = button.getAttribute('data-video-id');
+            const filename = button.getAttribute('data-video-filename');
+            const watches = JSON.parse(button.getAttribute('data-watches') || '[]');
+
+            document.getElementById('watchModalVideoId').value = videoId;
+            document.getElementById('watchModalFilename').textContent = filename;
+
+            const list = document.getElementById('watchModalList');
+            const empty = document.getElementById('watchModalEmpty');
+            list.innerHTML = '';
+
+            if (watches.length === 0) {
+                list.classList.add('d-none');
+                empty.classList.remove('d-none');
+            } else {
+                list.classList.remove('d-none');
+                empty.classList.add('d-none');
+                for (const date of watches) {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item';
+                    li.textContent = date;
+                    list.appendChild(li);
+                }
+            }
+        });
+    </script>
+}

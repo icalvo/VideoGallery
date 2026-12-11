@@ -93,7 +93,18 @@ public class VideoContext(DbContextOptions<VideoContext> options) : DbContext(op
             nameof(Video.Comments) => q.Sort(querySpec.SortType, x => x.Comments),
             nameof(Video.Duration) => q.Sort(querySpec.SortType, x => x.Duration),
             nameof(Video.NumSequences) => q.Sort(querySpec.SortType, x => x.NumSequences),
-            nameof(VideoExtensions.LastViewDate) => q.Sort(querySpec.SortType, x => x.Watches.Max(w => w.Date)),
+            nameof(VideoExtensions.LastViewDate) => querySpec.SortType switch
+            {
+                SortingType.Ascending => q
+                    .OrderBy(x => x.Watches.Any())
+                    .ThenBy(x => x.Watches.Max(w => w.Date) != null)
+                    .ThenBy(x => x.Watches.Max(w => w.Date)),
+                SortingType.Descending => q
+                    .OrderByDescending(x => x.Watches.Any())
+                    .ThenByDescending(x => x.Watches.Max(w => w.Date) != null)
+                    .ThenByDescending(x => x.Watches.Max(w => w.Date)),
+                _ => q
+            },
             _ => q
         };
 

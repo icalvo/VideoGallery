@@ -33,7 +33,7 @@ public static class AuthStartup
 
                 options.MapInboundClaims = false;
                 options.GetClaimsFromUserInfoEndpoint = true;
-                options.SaveTokens = true;
+                options.SaveTokens = false;
 
                 options.Scope.Clear();
                 options.Scope.Add("openid");

@@ -24,6 +24,7 @@ internal sealed class VideoDetailModel(IVideoManager manager, Application applic
 
     [BindProperty]
     public string? PreviewLink { get; private set; }
+    public string? StreamLink { get; private set; }
     public string[] Categories { get; private set; } = [];
     public string[] AllTags { get; private set; } = [];
     public async Task OnGet(Guid id, CancellationToken ct)
@@ -35,6 +36,7 @@ internal sealed class VideoDetailModel(IVideoManager manager, Application applic
     private async Task PopulateVideoDetails(VideoDto video, CancellationToken ct)
     {
         PreviewLink = await manager.GetVideoSharedLink(video.Filename, ct);
+        StreamLink = await manager.GetVideoStreamLink(video.Filename, ct);
         Id = video.Id;
         Filename = video.Filename;
         Duration = video.Duration < TimeSpan.FromHours(1)
@@ -50,20 +52,12 @@ internal sealed class VideoDetailModel(IVideoManager manager, Application applic
 
     public async Task<IActionResult> OnPostEditVideo(Guid id, CancellationToken ct)
     {
-        var existing = await application.GetVideoById(id, ct);
         await application.UpdateVideo(
-            id, 
-            Duration == null ? null : TimeSpan.ParseExact(Duration, [@"m\:ss", @"h\:mm\:ss"], CultureInfo.InvariantCulture), 
-            NumSequences, 
-            // Duration form does not post Comments; keep existing value
-            Comments ?? existing.Comments, ct);
-        return RedirectToPage("Index", new { Id = id });
-    }
-
-    public async Task<IActionResult> OnPostEditVideo2(Guid id, CancellationToken ct)
-    {
-        var existing = await application.GetVideoById(id, ct);
-        await application.UpdateVideo(id, existing.Duration, existing.NumSequences, Comments, ct);
+            id,
+            Duration == null ? null : TimeSpan.ParseExact(Duration, [@"m\:ss", @"h\:mm\:ss"], CultureInfo.InvariantCulture),
+            NumSequences,
+            Comments,
+            ct);
         return RedirectToPage("Index", new { Id = id });
     }
 
@@ -95,10 +89,5 @@ internal sealed class VideoDetailModel(IVideoManager manager, Application applic
     {
         await application.AddTagsToVideo(videoId, tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), ct);
         return RedirectToPage("Index", new { Id = videoId });
-    }
-    private async Task<string> GetVideoSharedLink(string video, CancellationToken ct)
-    {
-        var link = await manager.GetVideoSharedLink(video, ct);
-        return link.Replace("dl=0", "raw=1", StringComparison.Ordinal);
     }
 }

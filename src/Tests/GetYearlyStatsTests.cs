@@ -198,6 +198,7 @@ public class GetYearlyStatsTests : IAsyncLifetime
         public Task<TimeSpan> GetDuration(string video, CancellationToken ct = default) => Task.FromResult(TimeSpan.Zero);
         public Task<Stream> GetThumbnail(string video, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<string> GetVideoSharedLink(string video, CancellationToken ct = default) => Task.FromResult("");
+        public Task<string> GetVideoStreamLink(string video, CancellationToken ct = default) => Task.FromResult("");
         public Task Upload(string filePath, CancellationToken ct = default) => Task.CompletedTask;
         public Task Upload(Stream content, string fileName, CancellationToken ct = default) => Task.CompletedTask;
     }

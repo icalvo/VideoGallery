@@ -61,8 +61,20 @@ body {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
-/* Flat round delete controls: no inset button bevel, thin black edge. */
+/* Flat round delete/edit badge controls: no inset button bevel, thin black edge. */
 button.badge.rounded-pill.text-bg-danger,
+button.badge.rounded-pill.text-bg-warning {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  line-height: 1;
+}
+
+button.badge.rounded-pill.text-bg-danger,
+button.badge.rounded-pill.text-bg-warning,
 button.btn-danger.rounded-circle {
   border: 1px solid #000;
   box-shadow: none;
@@ -78,6 +90,10 @@ button.badge.rounded-pill.text-bg-danger:hover,
 button.badge.rounded-pill.text-bg-danger:focus,
 button.badge.rounded-pill.text-bg-danger:active,
 button.badge.rounded-pill.text-bg-danger:active:focus,
+button.badge.rounded-pill.text-bg-warning:hover,
+button.badge.rounded-pill.text-bg-warning:focus,
+button.badge.rounded-pill.text-bg-warning:active,
+button.badge.rounded-pill.text-bg-warning:active:focus,
 button.btn-danger.rounded-circle:hover,
 button.btn-danger.rounded-circle:focus,
 button.btn-danger.rounded-circle:active,

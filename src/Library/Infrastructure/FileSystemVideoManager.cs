@@ -53,6 +53,9 @@ public class FileSystemVideoManager(string videosFolder) : IVideoManager
         return Task.FromResult(Path.Combine(videosFolder, video));
     }
 
+    public Task<string> GetVideoStreamLink(string video, CancellationToken ct = default) =>
+        GetVideoSharedLink(video, ct);
+
     public Task<Stream> GetThumbnail(string video, CancellationToken ct = default)
     {
         throw new NotSupportedException("Not supported on file system");

@@ -5,6 +5,18 @@ namespace VideoGallery.Website.Auth;
 
 public class OidcEvents(IUserTokenStore store) : OpenIdConnectEvents
 {
+    public override Task RedirectToIdentityProvider(RedirectContext context)
+    {
+        if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase))
+        {
+            context.Response.Headers.Remove("Set-Cookie");
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.HandleResponse();
+        }
+
+        return Task.CompletedTask;
+    }
+
     public override async Task TokenValidated(TokenValidatedContext context)
     {
         var exp = DateTimeOffset.UtcNow.AddSeconds(double.Parse(context.TokenEndpointResponse!.ExpiresIn, CultureInfo.InvariantCulture));
