@@ -13,10 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `VideoGallery.Abstractions` is packable and publishable to GitHub Packages (`abstractions-v*` tags)
 - `dotnet new` templates: `vg-plugin` (plugin-only) and `vg-wrapper` (submodule product layout)
 - Plugin locator unit tests
+- Tag Categories management view (`/TagCategories`) with create, update, delete (with confirmation modal when tags exist), and tag-count links to anchors in the Tags view
 
 ### Changed
 - Plugin discovery prefers explicit configuration over scanning host output DLLs
 - Plugin types must expose a public parameterless constructor (excludes DI-only types such as `Application`)
+- Tags view: card-based tag creation per category, delete-tag button with confirmation modal when videos are tagged, centered category headings, padded tag cards, and empty categories shown
+- Video detail view: replaced broken Dropbox iframe with an HTML5 `<video>` player backed by Dropbox temporary stream links, and reorganized into a responsive two-column layout with unified Details form
+- Video grid: moved watch recording, saved-query rename (via pencil icon on non-default queries), and save-query into modal dialogs; ascending View date sort now orders unwatched videos first, then unknown-date watches, then oldest to newest (with descending as the mirror)
+- Round delete/edit badge controls (remove a tag from a video, rename/delete a saved query, delete a tag) use a flat thin black border instead of the beveled button edge and consistent `×` glyph
 
 ### Deprecated
 - N/A
@@ -25,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - N/A
 
 ### Fixed
-- N/A
+- Prevent HTTP 431 on `/signin-oidc` after token expiry/restart by returning `401` (without correlation cookies) on unauthenticated `/api/*` requests, rejecting expired tokens in `CookieEvents`, and disabling redundant `SaveTokens` in the auth cookie
 
 ### Security
 - Implemented OpenID Connect authentication
