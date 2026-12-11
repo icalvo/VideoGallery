@@ -463,6 +463,12 @@ public class Application(
         return d1 ?? d2;
     }
 
+    public async Task<TagCategory[]> GetCategories(CancellationToken ct)
+    {
+        await using var context = await _dbFactory.CreateDbContextAsync(ct);
+        return await context.Categories.OrderBy(c => c.Name).ToArrayAsync(ct);
+    }
+
     public async Task<TagDetail[]> GetTags(CancellationToken ct)
     {
         await using var context = await _dbFactory.CreateDbContextAsync(ct);
@@ -490,7 +496,15 @@ public class Application(
     {
         await using var context = await _dbFactory.CreateDbContextAsync(ct);
         var category = new TagCategory(name, categoryId, new TagCategoryColor(foregroundColor), new TagCategoryColor(backgroundColor));
-        context.Categories.Remove(category);
+        context.Categories.Add(category);
+        await context.SaveChangesAsync(ct);
+    }
+
+    public async Task CreateTag(char categoryId, string tagText, CancellationToken ct)
+    {
+        await using var context = await _dbFactory.CreateDbContextAsync(ct);
+        var tag = new Tag(Tag.Compose(categoryId, tagText));
+        context.Tags.Add(tag);
         await context.SaveChangesAsync(ct);
     }
 
