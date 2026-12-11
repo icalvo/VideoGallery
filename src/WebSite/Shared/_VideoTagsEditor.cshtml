@@ -9,19 +9,23 @@
 
 @foreach (var tag in Model.Tags)
 {
-        <span class="badge rounded-pill" style="color: @tag.ForegroundColor.CssName; background-color: @tag.BackgroundColor.CssName">@tag.Name
-        <form asp-page-handler="DeleteVideoTag" method="post" class="d-inline" asp-route-returnUrl="@Context.Request.GetEncodedPathAndQuery()">
-            <input type="hidden" name="videoId" value="@Model.VideoId"/>
-            <input type="hidden" name="tagId" value="@tag.Id"/>
-            <button type="submit" class="badge rounded-pill text-bg-danger">x</button>
+    <span class="badge rounded-pill"
+          style="color: @tag.ForegroundColor.CssName; background-color: @tag.BackgroundColor.CssName">@tag.Name
+        <form asp-page-handler="DeleteVideoTag" method="post" class="d-inline"
+              asp-route-returnUrl="@Context.Request.GetEncodedPathAndQuery()">
+            <input type="hidden" name="videoId" value="@Model.VideoId" />
+            <input type="hidden" name="tagId" value="@tag.Id" />
+            <button type="submit" class="badge rounded-pill text-bg-danger">×</button>
         </form>
     </span>
 }
-<form asp-page-handler="AddVideoTags" method="post" class="d-inline" asp-route-returnUrl="@Context.Request.GetEncodedPathAndQuery()">
-    <input type="hidden" name="videoId" value="@Model.VideoId"/>
-    <input id="tags@(Model.VideoId.ToString("N"))" class="taginput" type="email" name="tags" placeholder="comma separated tags" multiple="multiple" list="alltags" />
+<form asp-page-handler="AddVideoTags" method="post" class="d-inline"
+      asp-route-returnUrl="@Context.Request.GetEncodedPathAndQuery()">
+    <input type="hidden" name="videoId" value="@Model.VideoId" />
+    <input id="tags@(Model.VideoId.ToString("N"))" class="taginput" type="email" name="tags"
+           placeholder="comma separated tags" multiple="multiple" list="alltags" />
     @if (renderedBlocks.Add("TagDataList"))
-    { 
+    {
         <datalist id="alltags">
             @foreach (var tag in Model.AllTags)
             {
@@ -33,16 +37,16 @@
     @if (renderedBlocks.Add("TagInputScripts"))
     {
         <script location="page">
-            (function() {
+            (function () {
                 const inputs = document.querySelectorAll(".taginput");
                 for (const input of inputs) {
-                    input.addEventListener("focusin", function() {
+                    input.addEventListener("focusin", function () {
                         this.setAttribute("type", "email");
                     });
-                    input.addEventListener("focusout", function() {
+                    input.addEventListener("focusout", function () {
                         this.setAttribute("type", "text");
                     });
-                    input.addEventListener("keypress", function(e) {
+                    input.addEventListener("keypress", function (e) {
                         if (e.key === "Enter") {
                             input.setAttribute("type", "text");
                         }
