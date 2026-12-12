@@ -1,9 +1,12 @@
 ﻿using Icm;
 using Icm.Commands;
+using Microsoft.EntityFrameworkCore;
 using Spectre.Console;
 using Spectre.Console.Rendering;
 using VideoGallery.CommandLine.Listing;
+using VideoGallery.Interfaces;
 using VideoGallery.Library;
+using VideoGallery.Library.Parsing;
 
 namespace VideoGallery.CommandLine;
 
@@ -51,13 +54,13 @@ public class Shell(
 
     private async Task<ShellContext> BuildShellContext()
     {
+        var standard = (await context.Queries.SingleOrDefaultAsync(CustomQuery.DefaultQueryExpression))?.Spec;
         var settings = new GridSettings(
-            WatchedVideoFilter.Pending,
-            [SortField.Duration, SortField.Name],
+            standard?.Search ?? "",
+            standard?.SortField ?? nameof(VideoExtensions.LastViewDate),
+            standard?.SortType ?? SortingType.Ascending,
             PrintIndexes: true);
-        var shellContext = new ShellContext(
-            settings,
-            await ListVideoService.ShowVideos(context, settings));
-        return shellContext;
+        var (videos, totalCount) = await ListVideoService.ShowVideos(context, settings);
+        return new ShellContext(settings, videos, totalCount);
     }
 }

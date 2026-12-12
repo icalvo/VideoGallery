@@ -42,7 +42,6 @@ ICommand BuildMainCommand()
     [
         new("add", () => new AddVideo(options, application)),
         new("register", () => new RegisterVideo(options, application)),
-        new("list", () => new ListVideos(BuildContext())),
         new("init", () => new InitDatabase(BuildContext())),
         new("calctags", () => new RecalculateCalculatedTags(application)),
         new("calendar", () => new Calendar(BuildContext())),
@@ -54,15 +53,17 @@ ICommand BuildMainCommand()
         Console.WriteLine("Cnxstr: " + cnxstr);
         Console.WriteLine("Options: " + options);
         Console.WriteLine("Plugin: " + (pluginType?.FullName ?? "Default"));
-        return new Shell(BuildContext(), ShellVerbs,
-            generalVerbs.Where(x => x.Name != "list"));
+        return new Shell(BuildContext(), ShellVerbs, generalVerbs);
     }
 
     return new ExecuteVerb(generalVerbs);
 
     Verb[] ShellVerbs(ShellContext sc) =>
     [
-        new("list", () => new Filter(BuildContext(), sc)),
+        new("query", () => new QueryCommand(BuildContext(), sc)),
+        new("sort", () => new SortCommand(BuildContext(), sc)),
+        new("next", () => new NextPageCommand(BuildContext(), sc)),
+        new("prev", () => new PrevPageCommand(BuildContext(), sc)),
         new("details", () => new ShowDetails(BuildContext(), sc)),
         new("open", () => new OpenVideo(BuildContext(), sc, options)),
         new("update", () => new UpdateVideo(BuildContext(), sc)),

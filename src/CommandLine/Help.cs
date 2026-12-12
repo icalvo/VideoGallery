@@ -26,28 +26,21 @@ public class Help : ICommand
         {
             foreach (var verb in Verbs)
             {
-                AnsiConsole.Write(verb.Name + ": ");
+                AnsiConsole.MarkupInterpolated(CultureInfo.InvariantCulture, $"[green]{verb.Name}[/]: ");
                 AnsiConsole.Write(verb.BuildCommand().Description());
                 AnsiConsole.WriteLine();
             }
         }
         else
         {
-            var cmd = new ExecuteVerb(Verbs);
-            if (cmd.CanExecute(args))
-            {
-                var matchingVerb = cmd.MatchingVerb(verbName);
-                var matchingCmd = matchingVerb.BuildCommand();
-                AnsiConsole.MarkupInterpolated(CultureInfo.InvariantCulture, $"[green]{matchingVerb.Name}[/] ");
-                AnsiConsole.Write(matchingCmd.Syntax());
-                AnsiConsole.WriteLine();
-                AnsiConsole.Write(matchingCmd.Description());
-                AnsiConsole.WriteLine();
-            }
-            else
-            {
-                AnsiConsole.WriteLine($"Unknown verb {verbName}");
-            }
+            var cmd = new ExecuteVerb(Verbs.Where(v => v.Name != "help"));
+            var matchingVerb = cmd.MatchingVerb(verbName);
+            var matchingCmd = matchingVerb.BuildCommand();
+            AnsiConsole.MarkupInterpolated(CultureInfo.InvariantCulture, $"[green]{matchingVerb.Name}[/] ");
+            AnsiConsole.Write(matchingCmd.Syntax());
+            AnsiConsole.WriteLine();
+            AnsiConsole.Write(matchingCmd.DetailedHelp());
+            AnsiConsole.WriteLine();
         }
 
         return Task.CompletedTask;

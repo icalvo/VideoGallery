@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Video detail view: replaced broken Dropbox iframe with an HTML5 `<video>` player backed by Dropbox temporary stream links, and reorganized into a responsive two-column layout with unified Details form
 - Video grid: moved watch recording, saved-query rename (via pencil icon on non-default queries), and save-query into modal dialogs; ascending View date sort now orders unwatched videos first, then unknown-date watches, then oldest to newest (with descending as the mirror)
 - Round delete/edit badge controls (remove a tag from a video, rename/delete a saved query, delete a tag) use a flat thin black border instead of the beveled button edge and consistent `×` glyph
+- CommandLine: replaced the `list` verb with `query` (using website query syntax, starting with the `Standard` query), `sort <field> [asc|desc]` (using the website's `VideoContext.AddSorting`), `next`, and `prev` (paginated listing with page-offset row numbers)
 
 ### Deprecated
 - N/A

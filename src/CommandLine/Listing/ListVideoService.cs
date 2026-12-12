@@ -2,45 +2,25 @@
 using Microsoft.EntityFrameworkCore;
 using Spectre.Console;
 using VideoGallery.Library;
+using VideoGallery.Library.Parsing;
 
 namespace VideoGallery.CommandLine.Listing;
 
 public static class ListVideoService
 {
-    public static async Task<Video[]> ShowVideos(VideoContext context, GridSettings settings)
+    public static async Task<(Video[] Videos, int TotalCount)> ShowVideos(VideoContext context, GridSettings settings)
     {
-        var query = context.Videos.AsQueryable();
+        var namedQueries = await context.Queries.ToDictionaryAsync(cq => cq.Label, cq => cq.Spec.Search);
+        var query = QueryBuilder.BuildQuery(
+            context.Videos.Include(v => v.Tags).Include(v => v.Watches),
+            context.CustomQueryExpressions,
+            VideoContext.AddSorting,
+            new QuerySpec(settings.Query, settings.SortType, settings.SortField),
+            namedQueries);
 
-        query =
-            settings.WatchedFilter switch
-            {
-                WatchedVideoFilter.Pending => query.Where(v => !v.Watches.Any()),
-                WatchedVideoFilter.Watched => query.Where(v => v.Watches.Any()),
-                WatchedVideoFilter.Undated => query.Where(v => v.Watches.Any() && v.Watches.All(w => w.Date == null)),
-                WatchedVideoFilter.All => query,
-                _ => query.Where(v => !v.Watches.Any())
-            };
-
-        if (settings.MinDuration != null)
-        {
-            query = query.Where(v => v.Duration >= settings.MinDuration.Value);
-        }
-
-        if (settings.MaxDuration != null)
-        {
-            query = query.Where(v => v.Duration <= settings.MaxDuration.Value);
-        }
-
-        query = settings.SortFields.Aggregate(
-            (query, false),
-            (x, sortField) => sortField switch
-            {
-                SortField.Duration => (x.query.OrderBySimple(v => v.Duration, x.Item2), true),
-                SortField.Name => (x.query.OrderBySimple(v => v.Filename, x.Item2), true),
-                _ => throw new Exception()
-            }).query;
-
-        var videos = await query.ToArrayAsync();
+        var totalCount = await query.CountAsync();
+        var offset = settings.Page * settings.PageSize;
+        var videos = await query.Skip(offset).Take(settings.PageSize).ToArrayAsync();
         var grid = new Grid();
 
         if (settings.PrintIndexes) grid.AddColumn();
@@ -48,25 +28,28 @@ public static class ListVideoService
         grid.AddColumns(3);
 
         grid.AddRow([
-            ..settings.PrintIndexes ? new[] {new Text("")} : [],
+            ..settings.PrintIndexes ? new[] { new Text("") } : [],
             new Text("File", new Style(Color.Red, Color.Black)).LeftJustified(),
             new Text("Duration", new Style(Color.Red, Color.Black)).LeftJustified(),
             new Text("Actors", new Style(Color.Red, Color.Black)).LeftJustified(),
-            ]);
-        var i = 0;
+        ]);
+        var i = offset;
         foreach (var video in videos)
         {
             grid.AddRow([
-                ..settings.PrintIndexes ? new[] {new Text(i.ToString(CultureInfo.InvariantCulture))} : [],
+                ..settings.PrintIndexes ? new[] { new Text(i.ToString(CultureInfo.InvariantCulture)) } : [],
                 new Text(video.Filename) { Overflow = Overflow.Ellipsis },
                 new Text(video.Duration.ToString("hh':'mm':'ss", CultureInfo.InvariantCulture)),
                 new Text(video.Tags.FirstOrDefault(t => t.TagCategoryId == 'a')?.Name ?? string.Empty),
-                ]);
+            ]);
             i++;
         }
 
         AnsiConsole.Write(grid);
 
-        return videos;
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)settings.PageSize));
+        AnsiConsole.MarkupLine($"[grey]Page {settings.Page + 1} of {totalPages} ({totalCount} videos)[/]");
+
+        return (videos, totalCount);
     }
 }

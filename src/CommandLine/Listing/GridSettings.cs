@@ -1,109 +1,58 @@
-﻿using VideoGallery.CommandLine.Utils.Parsing;
+﻿using VideoGallery.Interfaces;
 using VideoGallery.Library;
-using static VideoGallery.CommandLine.Utils.Parsing.Parser;
+using VideoGallery.Library.Parsing;
+
 namespace VideoGallery.CommandLine.Listing;
 
 public record GridSettings(
-    WatchedVideoFilter WatchedFilter,
-    IEnumerable<SortField> SortFields,
+    string Query,
+    string? SortField,
+    SortingType SortType,
     bool PrintIndexes,
-    TimeSpan? MinDuration = null,
-    TimeSpan? MaxDuration = null)
+    int Page = 0,
+    int PageSize = 20)
 {
-    public GridSettings WithPending => this with { WatchedFilter = WatchedVideoFilter.Pending }; 
-    public GridSettings WithWatched => this with { WatchedFilter = WatchedVideoFilter.Watched };
-    public GridSettings WithUndated => this with { WatchedFilter = WatchedVideoFilter.Undated };
-    public GridSettings WithAll => this with { WatchedFilter = WatchedVideoFilter.All };
-    
-    public static readonly IParser<GridSettings> ParseMap =
-        Repeat(
-            separator: null,
-            Either(
-                Constant<GridSettings>("pending", "Include only pending to watch", s => s.WithPending),
-                Constant<GridSettings>("watched", "Include only watched", s => s.WithWatched),
-                Constant<GridSettings>("undated", "Include only watched with no watch date", s => s.WithUndated),
-                Constant<GridSettings>("all", "Include pending and watched", s => s.WithAll),
-                Concat(
-                    "duration",
-                    "Duration range",
-                    Transform<GridSettings, ObjectRange<TimeSpan>>(
-                        new RangeParser<TimeSpan>(new TimeSpanParser(["m':'ss"])),
-                        new ObjectRange<TimeSpan>(TimeSpan.Zero, TimeSpan.Zero),
-                        (s, r) => s with { MinDuration = r.Min, MaxDuration = r.Max })),
-                Concat(
-                    "sort",
-                    "Sorting options",
-                    Transform<GridSettings, SortField[]>(
-                        Repeat(
-                            null,
-                            Transform<SortField[], SortField>(
-                                Either(
-                                    Constant("duration", "By duration", SortField.Duration),
-                                    Constant("name", "By name", SortField.Name)),
-                                default,
-                                (arr, s) => [..arr, s])),
-                        [],
-                        (g, a) => g with { SortFields = a }))));
-
-    public GridSettings Parse(string[] args)
+    public GridSettings ParseSort(string[] args)
     {
         if (args.Length == 0)
         {
-            return this;
+            return this with { SortField = null, SortType = SortingType.None, Page = 0 };
         }
 
-        var result = ParseMap.Parse(new ParseStatus<GridSettings>(this, args));
+        if (args.Length > 2)
+        {
+            throw new CommandArgumentException("Usage: sort <name|duration|comments|seqs|date> [asc|desc]");
+        }
 
-        return
-            result.ErrorMessage == null
-                ? result.Value
-                : throw new CommandArgumentException(result.ErrorMessage);
+        var field = args[0].ToUpperInvariant() switch
+        {
+            "NAME" or "FILENAME" => nameof(Video.Filename),
+            "DURATION" => nameof(Video.Duration),
+            "COMMENTS" => nameof(Video.Comments),
+            "SEQS" or "NUMSEQUENCES" => nameof(Video.NumSequences),
+            "DATE" or "LASTVIEWDATE" => nameof(VideoExtensions.LastViewDate),
+            _ => throw new CommandArgumentException($"Unknown sort field '{args[0]}'. Use: name, duration, comments, seqs, date.")
+        };
+
+        var sortType = args.Length == 1
+            ? SortingType.Ascending
+            : args[1].ToUpperInvariant() switch
+            {
+                "ASC" => SortingType.Ascending,
+                "DESC" => SortingType.Descending,
+                _ => throw new CommandArgumentException($"Unknown sort direction '{args[1]}'. Use: asc, desc.")
+            };
+
+        return this with { SortField = field, SortType = sortType, Page = 0 };
     }
-    //
-    // private static ParseStatus<GridSettings> ParseDuration(ParseStatus<GridSettings> former)
-    // {
-    //     if (former.Args.Length == 0)
-    //     {
-    //         return former with { Value = former.Value with { MinDuration = null, MaxDuration = null } };
-    //     }
-    //
-    //     if (!former.Args[0].Contains(".."))
-    //         return former with { ErrorMessage = "Must be a TimeSpan range: '5:00..', '..12:00', '4:00..11:00'" };
-    //
-    //     var endpoints = former.Args[0].Split("..");
-    //     TimeSpan? min = null;
-    //     TimeSpan? max = null;
-    //     if (!string.IsNullOrEmpty(endpoints[0]))
-    //     {
-    //         min = TimeSpan.ParseExact(endpoints[0], ["m':'ss"], CultureInfo.InvariantCulture);
-    //     }
-    //     if (!string.IsNullOrEmpty(endpoints[1]))
-    //     {
-    //         max = TimeSpan.ParseExact(endpoints[1], ["m':'ss"], CultureInfo.InvariantCulture);
-    //     }
-    //         
-    //     return former with
-    //     {
-    //         Value = former.Value with { MinDuration = min, MaxDuration = max },
-    //         Args = former.Args[1..]
-    //     };
-    // }
 
     public override string ToString()
     {
-        var minduration =
-            MinDuration != null
-                ? $"{MinDuration:m':'ss}<"
-                : "";
-        var maxduration =
-            MaxDuration != null
-                ? $"<{MaxDuration:m':'ss}"
-                : "";
-
-        var duration =
-            !string.IsNullOrEmpty(minduration) || !string.IsNullOrEmpty(maxduration)
-                ? $"[{minduration}dur{maxduration}]"
-                : "";
-        return $"[{WatchedFilter}]{duration}[sort:{SortFields.StrJoin(",")}]";
+        var queryPart = string.IsNullOrWhiteSpace(Query) ? "" : $"[q:{Query}]";
+        var sortPart = SortType == SortingType.None || string.IsNullOrEmpty(SortField)
+            ? ""
+            : $"[sort:{SortField} {(SortType == SortingType.Ascending ? "asc" : "desc")}]";
+        var pagePart = $"[p:{Page + 1}]";
+        return $"{queryPart}{sortPart}{pagePart}";
     }
 }
