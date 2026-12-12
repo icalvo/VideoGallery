@@ -10,7 +10,7 @@ public partial class Tag : ITag
     private char _tagCategoryId;
     private string _tagText;
 
-    [GeneratedRegex(@"[a-z]:[a-z0-9\-_]+")]
+    [GeneratedRegex(@"^[a-z]:[a-z0-9\-_]+$")]
     private static partial Regex TagRegex();
 
     public Tag(char tagCategoryId, string tagText, string name)
@@ -46,6 +46,8 @@ public partial class Tag : ITag
         {
             ArgumentNullException.ThrowIfNull(value);
             ArgumentOutOfRangeException.ThrowIfLessThan(value.Length, 3);
+            if (value[1] != ':')
+                throw new ArgumentException("Tag name must be in the format x:a3b-c_d", nameof(value));
             SetStuff(value[0], value[2..]);
         }
     }
@@ -79,7 +81,9 @@ public partial class Tag : ITag
 
     private bool Equals(Tag other)
     {
-        return Id.Equals(other.Id);
+        if (Id != Guid.Empty && other.Id != Guid.Empty)
+            return Id.Equals(other.Id);
+        return string.Equals(Name, other.Name, StringComparison.Ordinal);
     }
 
     public override bool Equals(object? obj)
@@ -92,6 +96,6 @@ public partial class Tag : ITag
 
     public override int GetHashCode()
     {
-        return Id.GetHashCode();
+        return Id != Guid.Empty ? Id.GetHashCode() : StringComparer.Ordinal.GetHashCode(Name);
     }
 }

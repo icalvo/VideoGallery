@@ -32,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Prevent HTTP 431 on `/signin-oidc` after token expiry/restart by returning `401` (without correlation cookies) on unauthenticated `/api/*` requests, rejecting expired tokens in `CookieEvents`, and disabling redundant `SaveTokens` in the auth cookie
+- `Tag` validation now requires `:` at index 1 and anchors its regex to the full string; unsaved `Tag` equality falls back to `Name` so multiple unsaved tags aren't collapsed in `HashSet<Tag>`
+- `QueryableExtensions.Sort` checks `q.Expression.Type` before calling `ThenBy` so sorting works on both EF Core and in-memory `IQueryable`
 
 ### Security
 - Implemented OpenID Connect authentication
