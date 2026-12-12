@@ -4,7 +4,7 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class RecalculateCalculatedTags(Application application) : ICommand
+public class RecalculateCalculatedTagsCommand(Application application) : ICommand
 {
     public IRenderable Description()
     {

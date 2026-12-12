@@ -10,7 +10,7 @@ using VideoGallery.Library.Parsing;
 
 namespace VideoGallery.CommandLine;
 
-public class Shell(
+public class ShellCommand(
     VideoContext context,
     Func<ShellContext, Verb[]> shellVerbsBuilder,
     IEnumerable<Verb> generalVerbs) : ICommand
@@ -24,7 +24,7 @@ public class Shell(
         var shellContext = await BuildShellContext();
         var shellVerbs = shellVerbsBuilder(shellContext);
         var allVerbs = _generalVerbs.Concat(shellVerbs).ToArray();
-        var cmd = new ExecuteVerb(allVerbs);
+        var cmd = new ExecuteVerbCommand(allVerbs);
         while (true)
         {
             var completions = allVerbs.Select(v => v.Name).ToArray();
@@ -36,7 +36,7 @@ public class Shell(
             try
             {
                 var executedCommand = await cmd.RunAndReturnCommand(subargs);
-                if (executedCommand is Exit) return;
+                if (executedCommand is ExitCommand) return;
             }
             catch (CommandArgumentException ex)
             {

@@ -7,7 +7,7 @@ using VideoGallery.Library.Parsing;
 
 namespace VideoGallery.CommandLine;
 
-public class RegisterVideo(Options options, Application application) : ICommand
+public class RegisterVideoCommand(Options options, Application application) : ICommand
 {
     public IRenderable Description() =>
         new Text("Registers a video already present in the media storage, in the video system");

@@ -3,7 +3,7 @@ using Spectre.Console.Rendering;
 
 namespace VideoGallery.CommandLine;
 
-public class Exit : ICommand
+public class ExitCommand : ICommand
 {
     public IRenderable Description()
     {

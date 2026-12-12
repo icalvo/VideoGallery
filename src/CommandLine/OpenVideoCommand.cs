@@ -7,7 +7,7 @@ using VideoGallery.Library.Infrastructure;
 
 namespace VideoGallery.CommandLine;
 
-public class OpenVideo(VideoContext context, ShellContext shellContext, Options options) : ICommand
+public class OpenVideoCommand(VideoContext context, ShellContext shellContext, Options options) : ICommand
 {
     public IRenderable Description()
     {

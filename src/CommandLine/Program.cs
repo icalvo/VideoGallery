@@ -40,12 +40,12 @@ ICommand BuildMainCommand()
     var application = new Application(NullLogger<Application>.Instance, dbFactory, tagValidation, VideoManagerFactory.Create(options));
     Verb[] generalVerbs =
     [
-        new("add", () => new AddVideo(options, application)),
-        new("register", () => new RegisterVideo(options, application)),
-        new("init", () => new InitDatabase(BuildContext())),
-        new("calctags", () => new RecalculateCalculatedTags(application)),
-        new("calendar", () => new Calendar(BuildContext())),
-        new("novideo", () => new RegisterNoVideoEvent(BuildContext())),
+        new("add", () => new AddVideoCommand(options, application)),
+        new("register", () => new RegisterVideoCommand(options, application)),
+        new("init", () => new InitDatabaseCommand(BuildContext())),
+        new("calctags", () => new RecalculateCalculatedTagsCommand(application)),
+        new("calendar", () => new CalendarCommand(BuildContext())),
+        new("novideo", () => new RegisterNoVideoEventCommand(BuildContext())),
     ];
 
     if (args.Length == 0)
@@ -53,10 +53,10 @@ ICommand BuildMainCommand()
         Console.WriteLine("Cnxstr: " + cnxstr);
         Console.WriteLine("Options: " + options);
         Console.WriteLine("Plugin: " + (pluginType?.FullName ?? "Default"));
-        return new Shell(BuildContext(), ShellVerbs, generalVerbs);
+        return new ShellCommand(BuildContext(), ShellVerbs, generalVerbs);
     }
 
-    return new ExecuteVerb(generalVerbs);
+    return new ExecuteVerbCommand(generalVerbs);
 
     Verb[] ShellVerbs(ShellContext sc) =>
     [
@@ -64,12 +64,12 @@ ICommand BuildMainCommand()
         new("sort", () => new SortCommand(BuildContext(), sc)),
         new("next", () => new NextPageCommand(BuildContext(), sc)),
         new("prev", () => new PrevPageCommand(BuildContext(), sc)),
-        new("details", () => new ShowDetails(BuildContext(), sc)),
-        new("open", () => new OpenVideo(BuildContext(), sc, options)),
-        new("update", () => new UpdateVideo(BuildContext(), sc)),
-        new("watch", () => new WatchVideo(BuildContext(), sc)),
-        new("unwatch", () => new UnwatchVideo(BuildContext(), sc)),
-        new("exit", () => new Exit())
+        new("details", () => new ShowDetailsCommand(BuildContext(), sc)),
+        new("open", () => new OpenVideoCommand(BuildContext(), sc, options)),
+        new("update", () => new UpdateVideoCommand(BuildContext(), sc)),
+        new("watch", () => new WatchVideoCommand(BuildContext(), sc)),
+        new("unwatch", () => new UnwatchVideoCommand(BuildContext(), sc)),
+        new("exit", () => new ExitCommand())
     ];
 
     VideoContext BuildContext() => dbFactory.CreateDbContext();

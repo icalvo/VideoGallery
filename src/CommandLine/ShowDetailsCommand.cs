@@ -6,7 +6,7 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class ShowDetails(VideoContext context, ShellContext shellContext) : ICommand
+public class ShowDetailsCommand(VideoContext context, ShellContext shellContext) : ICommand
 {
     public IRenderable Description()
     {

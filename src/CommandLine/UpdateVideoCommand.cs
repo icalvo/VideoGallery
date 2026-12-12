@@ -5,7 +5,7 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class UpdateVideo(VideoContext context, ShellContext shellContext) : ICommand
+public class UpdateVideoCommand(VideoContext context, ShellContext shellContext) : ICommand
 {
     public IRenderable Description()
     {

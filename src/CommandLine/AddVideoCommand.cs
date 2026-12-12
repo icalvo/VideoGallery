@@ -8,7 +8,7 @@ using VideoGallery.Library.Parsing;
 
 namespace VideoGallery.CommandLine;
 
-public class AddVideo(Options options, Application application) : ICommand
+public class AddVideoCommand(Options options, Application application) : ICommand
 {
     public IRenderable Description() =>
         new Text("Downloads a video (if a URL is provided), and adds it to the video system");

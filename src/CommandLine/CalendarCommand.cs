@@ -7,7 +7,7 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class Calendar(VideoContext context) : ICommand
+public class CalendarCommand(VideoContext context) : ICommand
 {
     public IRenderable Description()
     {

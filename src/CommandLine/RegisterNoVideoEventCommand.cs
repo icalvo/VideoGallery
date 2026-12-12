@@ -4,7 +4,7 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class RegisterNoVideoEvent(VideoContext context) : ICommand
+public class RegisterNoVideoEventCommand(VideoContext context) : ICommand
 {
     public IRenderable Description()
     {

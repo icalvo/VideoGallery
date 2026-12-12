@@ -4,12 +4,12 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class ExecuteVerb : ICommand
+public class ExecuteVerbCommand : ICommand
 {
     private readonly Verb[] _verbs;
-    public ExecuteVerb(params IEnumerable<Verb> verbs)
+    public ExecuteVerbCommand(params IEnumerable<Verb> verbs)
     {
-        var helpCommand = new Help(verbs);
+        var helpCommand = new HelpCommand(verbs);
         _verbs = helpCommand.Verbs;
     }
 
@@ -48,10 +48,5 @@ public class ExecuteVerb : ICommand
             _ => throw new CommandArgumentException(
                 $"Ambiguous verb {arg}, could be: {matches.Select(v => v.Name).StrJoin(",")}")
         };
-    }
-
-    public bool CanExecute(string[] args)
-    {
-        return args.Length > 0 && _verbs.Any(x => x.Name == args[0]);
     }
 }

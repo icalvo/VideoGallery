@@ -4,7 +4,7 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class WatchVideo(VideoContext context, ShellContext shellContext) : ICommand
+public class WatchVideoCommand(VideoContext context, ShellContext shellContext) : ICommand
 {
     public IRenderable Description()
     {

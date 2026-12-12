@@ -4,7 +4,7 @@ using VideoGallery.Library;
 
 namespace VideoGallery.CommandLine;
 
-public class InitDatabase(VideoContext context) : ICommand
+public class InitDatabaseCommand(VideoContext context) : ICommand
 {
     public IRenderable Description()
     {

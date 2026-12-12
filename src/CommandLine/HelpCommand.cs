@@ -4,10 +4,10 @@ using Spectre.Console.Rendering;
 
 namespace VideoGallery.CommandLine;
 
-public class Help : ICommand
+public class HelpCommand : ICommand
 {
     public Verb[] Verbs { get; }
-    public Help(IEnumerable<Verb> availableVerbs)
+    public HelpCommand(IEnumerable<Verb> availableVerbs)
     {
         Verb selfVerb = new("help", () => this);
         Verbs = [ ..availableVerbs, selfVerb ];
@@ -33,7 +33,7 @@ public class Help : ICommand
         }
         else
         {
-            var cmd = new ExecuteVerb(Verbs.Where(v => v.Name != "help"));
+            var cmd = new ExecuteVerbCommand(Verbs.Where(v => v.Name != "help"));
             var matchingVerb = cmd.MatchingVerb(verbName);
             var matchingCmd = matchingVerb.BuildCommand();
             AnsiConsole.MarkupInterpolated(CultureInfo.InvariantCulture, $"[green]{matchingVerb.Name}[/] ");
